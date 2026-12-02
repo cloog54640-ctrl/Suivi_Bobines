@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SpoolVault 3D — Stock Filaments</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     body {
       background-color: #0f172a;
@@ -24,9 +25,12 @@
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <button id="btnExportJson" type="button" class="px-3 py-2 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700">Export JSON</button>
-        <button id="btnImportJson" type="button" class="px-3 py-2 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700">Import JSON</button>
-        <button id="btnOpenManual" type="button" class="px-3 py-2 text-xs font-semibold rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950">+ Ajouter un filament</button>
+        <button id="btnDownloadColors" type="button" class="px-3 py-2 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700">Télécharger couleur.json</button>
+        <button id="btnExportJson" type="button" class="px-3 py-2 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700">Export Stock</button>
+        <button id="btnImportJson" type="button" class="px-3 py-2 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700">Import Stock</button>
+        <button id="btnScanFile" type="button" class="px-3 py-2 text-xs font-semibold rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950">Scanner photo</button>
+        <button id="btnScanWebcam" type="button" class="px-3 py-2 text-xs font-semibold rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950">Webcam</button>
+        <button id="btnOpenManual" type="button" class="px-3 py-2 text-xs font-semibold rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950">+ Manuel</button>
       </div>
     </div>
   </header>
@@ -54,9 +58,9 @@
         <button id="btnCloseModal" type="button" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
       </div>
 
-      <div>
-        <label class="block text-xs text-slate-400 mb-1.5">Pré-remplissage rapide</label>
-        <div class="flex flex-wrap gap-1.5" id="presetButtons"></div>
+      <div id="ocrPreviewBox" class="hidden rounded-xl bg-slate-800/70 border border-slate-700 p-3 space-y-1.5">
+        <div class="text-xs font-semibold text-emerald-400">Texte détecté sur l'étiquette :</div>
+        <p id="ocrRawText" class="text-xs font-mono text-slate-300 whitespace-pre-wrap max-h-24 overflow-y-auto"></p>
       </div>
 
       <form id="spoolForm" class="space-y-3">
@@ -107,23 +111,14 @@
           </div>
         </div>
 
-        <div class="rounded-xl bg-slate-800/60 border border-slate-700/80 p-3 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs text-slate-300 font-medium">Photo témoin (optionnelle)</span>
-            <div class="flex items-center gap-2">
-              <button id="btnFormWebcam" type="button" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs">Webcam</button>
-              <button id="btnFormFile" type="button" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs">Fichier / Photo</button>
-              <button id="btnClearPhoto" type="button" class="px-2.5 py-1 rounded text-xs text-rose-400 hover:text-rose-300 hidden">Retirer</button>
-            </div>
-          </div>
-          <div id="photoPreviewWrap" class="hidden">
-            <img id="photoPreviewImg" src="" alt="Aperçu étiquette" class="h-24 rounded-lg object-cover border border-slate-700" />
-          </div>
-        </div>
+        <label class="flex items-center gap-2 pt-1 text-xs text-slate-300 cursor-pointer select-none">
+          <input id="fSaveToJson" type="checkbox" checked class="rounded border-slate-600 bg-slate-800 text-amber-500 focus:ring-amber-500" />
+          <span>Ajouter ce code couleur à la table et télécharger <span class="font-mono text-amber-400">couleur.json</span></span>
+        </label>
 
         <div class="pt-2 flex justify-end gap-2">
           <button id="btnCancelModal" type="button" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm">Annuler</button>
-          <button id="btnSaveSpool" type="submit" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm">Enregistrer en stock</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm">Enregistrer en stock</button>
         </div>
       </form>
     </div>
@@ -132,7 +127,7 @@
   <div id="webcamModal" class="fixed inset-0 z-50 hidden bg-black/85 flex items-center justify-center p-4">
     <div class="w-full max-w-lg rounded-2xl bg-slate-900 border border-slate-700 p-5 space-y-4">
       <div class="flex items-center justify-between">
-        <h2 class="text-base font-bold">Capture Webcam</h2>
+        <h2 class="text-base font-bold">Scanner via Webcam</h2>
         <button id="btnCloseWebcam" type="button" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
       </div>
       <div class="rounded-xl overflow-hidden bg-black aspect-video flex items-center justify-center">
@@ -140,15 +135,8 @@
       </div>
       <div class="flex justify-end gap-2">
         <button id="btnCancelWebcam" type="button" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm">Annuler</button>
-        <button id="btnSnapWebcam" type="button" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm">Capturer la photo</button>
+        <button id="btnSnapWebcam" type="button" class="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm">Capturer et reconnaître</button>
       </div>
-    </div>
-  </div>
-
-  <div id="viewerModal" class="fixed inset-0 z-50 hidden bg-black/90 flex items-center justify-center p-4">
-    <div class="max-w-2xl w-full space-y-3 text-center">
-      <img id="viewerImg" src="" alt="Photo filament" class="max-h-[78vh] mx-auto rounded-xl border border-slate-700" />
-      <button id="btnCloseViewer" type="button" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm">Fermer</button>
     </div>
   </div>
 
@@ -157,56 +145,104 @@
 
   <script>
     const STORAGE_KEY = "spoolvault_3d_items_v2";
-    const PRESETS = [
-      { label: "Sunflower Yellow (10402)", brand: "Bambu Lab", material: "PLA", colorName: "Sunflower Yellow", code: "10402", hex: "#FEC600" },
-      { label: "PETG Gris", brand: "Bambu Lab", material: "PETG", colorName: "Gris / Gray", code: "", hex: "#808080" },
-      { label: "PLA Noir Mat", brand: "Bambu Lab", material: "PLA", colorName: "Matte Charcoal", code: "11101", hex: "#2A2C2E" },
-      { label: "PLA Blanc Jade", brand: "Bambu Lab", material: "PLA", colorName: "Jade White", code: "10100", hex: "#FFFFFF" }
-    ];
+    const LEARNED_COLORS_KEY = "spoolvault_3d_learned_colors_v1";
 
-    let items = [];
-    let editingId = null;
-    let currentPhotoDataUrl = "";
-    let activeStream = null;
-
-    const el = {
-      stockGrid: document.getElementById("stockGrid"),
-      summaryText: document.getElementById("summaryText"),
-      statusBanner: document.getElementById("statusBanner"),
-      searchInput: document.getElementById("searchInput"),
-      materialFilter: document.getElementById("materialFilter"),
-      presetButtons: document.getElementById("presetButtons"),
-      spoolModal: document.getElementById("spoolModal"),
-      modalTitle: document.getElementById("modalTitle"),
-      spoolForm: document.getElementById("spoolForm"),
-      fBrand: document.getElementById("fBrand"),
-      fMaterial: document.getElementById("fMaterial"),
-      fColorName: document.getElementById("fColorName"),
-      fCode: document.getElementById("fCode"),
-      fColorPicker: document.getElementById("fColorPicker"),
-      fHex: document.getElementById("fHex"),
-      fSpools: document.getElementById("fSpools"),
-      fGrams: document.getElementById("fGrams"),
-      photoPreviewWrap: document.getElementById("photoPreviewWrap"),
-      photoPreviewImg: document.getElementById("photoPreviewImg"),
-      btnClearPhoto: document.getElementById("btnClearPhoto"),
-      photoInput: document.getElementById("photoInput"),
-      jsonInput: document.getElementById("jsonInput"),
-      webcamModal: document.getElementById("webcamModal"),
-      webcamVideo: document.getElementById("webcamVideo"),
-      viewerModal: document.getElementById("viewerModal"),
-      viewerImg: document.getElementById("viewerImg")
+    const DEFAULT_COLOR_CODE_MAP = {
+      "10100": { name: "Jade White", hex: "#FFFFFF", material: "PLA" },
+      "10101": { name: "Black", hex: "#1B1B1B", material: "PLA" },
+      "10102": { name: "Silver", hex: "#A6A9AA", material: "PLA" },
+      "10103": { name: "Gray", hex: "#8E9089", material: "PLA" },
+      "10200": { name: "Red", hex: "#C12E1F", material: "PLA" },
+      "10300": { name: "Orange", hex: "#FF6A13", material: "PLA" },
+      "10400": { name: "Yellow", hex: "#F4EE2A", material: "PLA" },
+      "10402": { name: "Sunflower Yellow", hex: "#FEC600", material: "PLA" },
+      "10500": { name: "Bambu Green", hex: "#00AE42", material: "PLA" },
+      "10600": { name: "Blue", hex: "#0A2989", material: "PLA" },
+      "11101": { name: "Matte Charcoal", hex: "#2A2C2E", material: "PLA" },
+      "30102": { name: "Gray", hex: "#8E9089", material: "PETG" }
     };
 
+    let COLOR_CODE_MAP = { ...DEFAULT_COLOR_CODE_MAP };
+    let learnedColors = {};
+    let items = [];
+    let editingId = null;
+    let activeStream = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function normHex(v) {
+      const s = (v || "").trim();
+      return /^#[0-9A-Fa-f]{6}$/.test(s) ? s.toUpperCase() : "#FEC600";
+    }
+
+    function loadLearnedColors() {
+      try {
+        const raw = localStorage.getItem(LEARNED_COLORS_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        learnedColors = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+      } catch (_) {
+        learnedColors = {};
+      }
+    }
+
+    function saveLearnedColors() {
+      localStorage.setItem(LEARNED_COLORS_KEY, JSON.stringify(learnedColors));
+    }
+
+    function mergeColorsIntoMap(sourceObj) {
+      if (!sourceObj || typeof sourceObj !== "object" || Array.isArray(sourceObj)) return;
+      for (const [rawKey, entry] of Object.entries(sourceObj)) {
+        const k = String(rawKey).trim().toUpperCase();
+        if (k && entry && entry.name) {
+          COLOR_CODE_MAP[k] = {
+            name: String(entry.name),
+            hex: normHex(entry.hex),
+            material: entry.material ? String(entry.material).toUpperCase() : "PLA"
+          };
+        }
+      }
+    }
+
+    async function loadColorCodeMap() {
+      loadLearnedColors();
+      COLOR_CODE_MAP = { ...DEFAULT_COLOR_CODE_MAP };
+
+      for (const url of ["./couleur.json", "./colors.json"]) {
+        try {
+          const resp = await fetch(url, { cache: "no-store" });
+          if (resp.ok) {
+            const externalMap = await resp.json();
+            mergeColorsIntoMap(externalMap);
+            break;
+          }
+        } catch (_) {
+          // Ignore si le fichier n'existe pas encore
+        }
+      }
+
+      mergeColorsIntoMap(learnedColors);
+    }
+
+    function downloadCouleurJson() {
+      const blob = new Blob([JSON.stringify(COLOR_CODE_MAP, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "couleur.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
     function showStatus(msg, type = "info") {
-      const styles = {
+      const map = {
         info: "bg-slate-800 border-slate-700 text-slate-200",
         success: "bg-emerald-950/80 border-emerald-700 text-emerald-200",
         warn: "bg-amber-950/80 border-amber-700 text-amber-200"
       };
-      el.statusBanner.className = `rounded-xl border px-4 py-3 text-sm ${styles[type] || styles.info}`;
-      el.statusBanner.textContent = msg;
-      el.statusBanner.classList.remove("hidden");
+      const b = $("statusBanner");
+      b.className = `rounded-xl border px-4 py-3 text-sm ${map[type] || map.info}`;
+      b.textContent = msg;
+      b.classList.remove("hidden");
     }
 
     function loadItems() {
@@ -220,160 +256,231 @@
     }
 
     function saveItems() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-        return true;
-      } catch (err) {
-        showStatus("Stockage local plein : " + err.message, "warn");
-        return false;
-      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
     }
 
-    function normalizeHex(val) {
-      const cleaned = (val || "").trim();
-      return /^#[0-9A-Fa-f]{6}$/.test(cleaned) ? cleaned.toUpperCase() : "#FEC600";
-    }
+    function openModal(prefill = null, id = null, ocrText = "") {
+      editingId = id;
+      $("modalTitle").textContent = id ? "Modifier le filament" : "Ajouter un filament";
+      const hex = normHex(prefill?.hex || "#FEC600");
+      $("fBrand").value = prefill?.brand || "Bambu Lab";
+      $("fMaterial").value = prefill?.material || "PLA";
+      $("fColorName").value = prefill?.colorName || "";
+      $("fCode").value = prefill?.code || "";
+      $("fHex").value = hex;
+      $("fColorPicker").value = hex;
+      $("fSpools").value = prefill?.spools ?? 1;
+      $("fGrams").value = prefill?.grams ?? 1000;
+      $("fSaveToJson").checked = true;
 
-    function setPhotoPreview(dataUrl) {
-      currentPhotoDataUrl = dataUrl || "";
-      if (currentPhotoDataUrl) {
-        el.photoPreviewImg.src = currentPhotoDataUrl;
-        el.photoPreviewWrap.classList.remove("hidden");
-        el.btnClearPhoto.classList.remove("hidden");
+      if (ocrText) {
+        $("ocrRawText").textContent = ocrText.trim();
+        $("ocrPreviewBox").classList.remove("hidden");
       } else {
-        el.photoPreviewImg.src = "";
-        el.photoPreviewWrap.classList.add("hidden");
-        el.btnClearPhoto.classList.add("hidden");
+        $("ocrRawText").textContent = "";
+        $("ocrPreviewBox").classList.add("hidden");
       }
-    }
 
-    function applyPreset(preset) {
-      const hex = normalizeHex(preset.hex);
-      el.fBrand.value = preset.brand;
-      el.fMaterial.value = preset.material;
-      el.fColorName.value = preset.colorName;
-      el.fCode.value = preset.code;
-      el.fHex.value = hex;
-      el.fColorPicker.value = hex;
-    }
-
-    function renderPresets() {
-      el.presetButtons.innerHTML = PRESETS.map((p, idx) => `
-        <button type="button" data-preset="${idx}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs">
-          <span class="w-2.5 h-2.5 rounded-full border border-white/20" style="background:${normalizeHex(p.hex)}"></span>
-          <span>${p.label}</span>
-        </button>
-      `).join("");
-    }
-
-    function openModal(prefill = null, editId = null) {
-      editingId = editId;
-      el.modalTitle.textContent = editId ? "Modifier le filament" : "Ajouter un filament";
-      const hex = normalizeHex(prefill?.hex || "#FEC600");
-      el.fBrand.value = prefill?.brand || "Bambu Lab";
-      el.fMaterial.value = prefill?.material || "PLA";
-      el.fColorName.value = prefill?.colorName || "";
-      el.fCode.value = prefill?.code || "";
-      el.fHex.value = hex;
-      el.fColorPicker.value = hex;
-      el.fSpools.value = prefill?.spools ?? 1;
-      el.fGrams.value = prefill?.grams ?? 1000;
-      setPhotoPreview(prefill?.photo || "");
-      el.spoolModal.classList.remove("hidden");
-      el.fColorName.focus();
+      $("spoolModal").classList.remove("hidden");
+      $("fColorName").focus();
     }
 
     function closeModal() {
-      el.spoolModal.classList.add("hidden");
+      $("spoolModal").classList.add("hidden");
       editingId = null;
-      setPhotoPreview("");
     }
 
-    function renderSpoolSvg(hex, grams, spools) {
-      const totalCapacity = Math.max(1000, (Number(spools) || 1) * 1000);
-      const ratio = Math.max(0.08, Math.min(1, (Number(grams) || 0) / totalCapacity));
-      const strokeWidth = 10 + ratio * 16;
-      const safeHex = normalizeHex(hex);
-      return `
-        <svg viewBox="0 0 80 80" class="w-16 h-16 shrink-0" aria-hidden="true">
-          <circle cx="40" cy="40" r="26" fill="none" stroke="${safeHex}" stroke-width="${strokeWidth.toFixed(1)}" />
-          <circle cx="40" cy="40" r="14" fill="#1e293b" stroke="#475569" stroke-width="2" />
-          <circle cx="40" cy="40" r="5" fill="#0f172a" />
-        </svg>
-      `;
+    function spoolSvg(hex, grams, spools) {
+      const cap = Math.max(1000, (Number(spools) || 1) * 1000);
+      const ratio = Math.max(0.08, Math.min(1, (Number(grams) || 0) / cap));
+      const sw = (10 + ratio * 16).toFixed(1);
+      const c = normHex(hex);
+      return `<svg viewBox="0 0 80 80" class="w-16 h-16 shrink-0" aria-hidden="true"><circle cx="40" cy="40" r="26" fill="none" stroke="${c}" stroke-width="${sw}"/><circle cx="40" cy="40" r="14" fill="#1e293b" stroke="#475569" stroke-width="2"/><circle cx="40" cy="40" r="5" fill="#0f172a"/></svg>`;
     }
 
     function render() {
-      const q = el.searchInput.value.trim().toLowerCase();
-      const mat = el.materialFilter.value;
-      const totalRefs = items.length;
-      const totalSpools = items.reduce((acc, it) => acc + (Number(it.spools) || 0), 0);
-      const totalGrams = items.reduce((acc, it) => acc + (Number(it.grams) || 0), 0);
-      el.summaryText.textContent = `${totalRefs} référence${totalRefs > 1 ? "s" : ""} • ${totalSpools} bobine${totalSpools > 1 ? "s" : ""} • ${totalGrams} g`;
+      const q = $("searchInput").value.trim().toLowerCase();
+      const mat = $("materialFilter").value;
+      const refs = items.length;
+      const spools = items.reduce((a, b) => a + (Number(b.spools) || 0), 0);
+      const grams = items.reduce((a, b) => a + (Number(b.grams) || 0), 0);
+      $("summaryText").textContent = `${refs} référence${refs > 1 ? "s" : ""} • ${spools} bobine${spools > 1 ? "s" : ""} • ${grams} g`;
 
-      const filtered = items.filter((it) => {
-        const matchMat = mat === "ALL" || it.material === mat;
+      const list = items.filter((it) => {
+        const okMat = mat === "ALL" || it.material === mat;
         const hay = `${it.brand} ${it.material} ${it.colorName} ${it.code} ${it.hex}`.toLowerCase();
-        return matchMat && (!q || hay.includes(q));
+        return okMat && (!q || hay.includes(q));
       });
 
-      if (filtered.length === 0) {
-        el.stockGrid.innerHTML = `<div class="col-span-full rounded-2xl border border-dashed border-slate-700 p-8 text-center text-slate-400">Aucun filament enregistré correspondant. Cliquez sur <strong class="text-slate-200">+ Ajouter un filament</strong>.</div>`;
+      if (!list.length) {
+        $("stockGrid").innerHTML = `<div class="col-span-full rounded-2xl border border-dashed border-slate-700 p-8 text-center text-slate-400">Aucun filament enregistré. Utilisez <strong class="text-slate-200">Scanner photo</strong>, <strong class="text-slate-200">Webcam</strong> ou <strong class="text-slate-200">+ Manuel</strong>.</div>`;
         return;
       }
 
-      el.stockGrid.innerHTML = filtered.map((it) => {
-        const safeHex = normalizeHex(it.hex);
-        const photoBtn = it.photo ? `<button type="button" data-action="view-photo" data-id="${it.id}" class="text-xs text-sky-400 hover:text-sky-300">Photo</button>` : "";
+      $("stockGrid").innerHTML = list.map((it) => {
+        const c = normHex(it.hex);
         return `
           <article class="rounded-2xl bg-slate-900 border border-slate-800 p-4 flex flex-col justify-between gap-4">
             <div class="flex items-start gap-3">
-              ${renderSpoolSvg(safeHex, it.grams, it.spools)}
+              ${spoolSvg(c, it.grams, it.spools)}
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2">
-                  <span class="inline-block w-3.5 h-3.5 rounded-full border border-white/20" style="background:${safeHex}"></span>
+                  <span class="inline-block w-3.5 h-3.5 rounded-full border border-white/20" style="background:${c}"></span>
                   <span class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-800 text-amber-400">${it.material}</span>
                   ${it.code ? `<span class="text-xs font-mono text-slate-400">#${it.code}</span>` : ""}
                 </div>
-                <h3 class="font-bold text-base truncate mt-1">${it.colorName || "Sans nom"}</h3>
-                <p class="text-xs text-slate-400">${it.brand} • <span class="font-mono">${safeHex}</span></p>
+                <h3 class="font-bold text-base truncate mt-1">${it.colorName}</h3>
+                <p class="text-xs text-slate-400">${it.brand} • <span class="font-mono">${c}</span></p>
               </div>
             </div>
             <div class="flex items-center justify-between rounded-xl bg-slate-800/70 px-3 py-2 text-sm">
               <div><span class="text-slate-400 text-xs">Bobines :</span><strong class="ml-1">${it.spools}</strong></div>
               <div><span class="text-slate-400 text-xs">Stock :</span><strong class="ml-1 text-amber-400">${it.grams} g</strong></div>
             </div>
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div class="flex items-center justify-between gap-2 pt-1">
               <div class="flex items-center gap-1.5">
-                <button type="button" data-action="dec-spool" data-id="${it.id}" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">-1 bob.</button>
-                <button type="button" data-action="inc-spool" data-id="${it.id}" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">+1 bob.</button>
-                <button type="button" data-action="sub-50g" data-id="${it.id}" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs">-50g</button>
+                <button type="button" data-act="dec" data-id="${it.id}" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">-1 bob.</button>
+                <button type="button" data-act="inc" data-id="${it.id}" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">+1 bob.</button>
+                <button type="button" data-act="sub50" data-id="${it.id}" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs">-50g</button>
               </div>
               <div class="flex items-center gap-2">
-                ${photoBtn}
-                <button type="button" data-action="edit" data-id="${it.id}" class="text-xs text-slate-300 hover:text-amber-400">Modifier</button>
-                <button type="button" data-action="delete" data-id="${it.id}" class="text-xs text-rose-400 hover:text-rose-300">Suppr.</button>
+                <button type="button" data-act="edit" data-id="${it.id}" class="text-xs text-slate-300 hover:text-amber-400">Modifier</button>
+                <button type="button" data-act="del" data-id="${it.id}" class="text-xs text-rose-400 hover:text-rose-300">Suppr.</button>
               </div>
             </div>
-          </article>
-        `;
+          </article>`;
       }).join("");
     }
 
-    function compressDataUrl(dataUrl, maxDim = 900) {
-      return new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => {
-          const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
-          const canvas = document.createElement("canvas");
-          canvas.width = Math.max(1, Math.round((img.width || 640) * scale));
-          canvas.height = Math.max(1, Math.round((img.height || 480) * scale));
-          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-          resolve(canvas.toDataURL("image/jpeg", 0.78));
-        };
-        img.onerror = () => resolve(dataUrl);
-        img.src = dataUrl;
+    function extractDominantHex(img) {
+      const canvas = document.createElement("canvas");
+      const size = 80;
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, size, size);
+      const data = ctx.getImageData(0, 0, size, size).data;
+      let rSum = 0, gSum = 0, bSum = 0, count = 0;
+      for (let y = 16; y < size - 16; y += 2) {
+        for (let x = 16; x < size - 16; x += 2) {
+          const i = (y * size + x) * 4;
+          rSum += data[i];
+          gSum += data[i + 1];
+          bSum += data[i + 2];
+          count++;
+        }
+      }
+      if (!count) return "#FEC600";
+      const toHex = (n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, "0").toUpperCase();
+      return `#${toHex(rSum / count)}${toHex(gSum / count)}${toHex(bSum / count)}`;
+    }
+
+    function parseSpoolFromOcr(rawText, fallbackHex) {
+      const txt = rawText || "";
+      const upper = txt.toUpperCase();
+
+      let brand = "Bambu Lab";
+      if (/PRUSA|PRUSAMENT/i.test(txt)) brand = "Prusament";
+      else if (/POLYMAKER|POLYLITE|POLYFLEX/i.test(txt)) brand = "Polymaker";
+      else if (/ESUN/i.test(txt)) brand = "eSUN";
+      else if (/SUNLU/i.test(txt)) brand = "SUNLU";
+      else if (/CREALITY/i.test(txt)) brand = "Creality";
+      else if (/BAMBU/i.test(txt)) brand = "Bambu Lab";
+
+      let detectedMaterial = "";
+      for (const m of ["PETG", "ASA", "ABS", "TPU", "PLA"]) {
+        if (new RegExp(`\\b${m}\\b`).test(upper)) {
+          detectedMaterial = m;
+          break;
+        }
+      }
+
+      let code = "";
+      const allCodes = txt.match(/\b(\d{5}|[A-Z]{1,3}[-_]?\d{2,5})\b/gi) || [];
+      const knownMatch = allCodes.find((c) => COLOR_CODE_MAP[String(c).trim().toUpperCase()]);
+      if (knownMatch) {
+        code = String(knownMatch).trim().toUpperCase();
+      } else if (allCodes.length) {
+        code = String(allCodes[0]).trim().toUpperCase();
+      }
+
+      const mappedByCode = code ? COLOR_CODE_MAP[code] || null : null;
+      const material = detectedMaterial || mappedByCode?.material || "PLA";
+
+      let grams = 1000;
+      const kgMatch = txt.match(/(\d+(?:[.,]\d+)?)\s*kg\b/i);
+      const gMatch = txt.match(/\b(\d{3,4})\s*g\b/i);
+      if (kgMatch) grams = Math.round(parseFloat(kgMatch[1].replace(",", ".")) * 1000);
+      else if (gMatch) grams = parseInt(gMatch[1], 10);
+
+      let colorName = mappedByCode ? mappedByCode.name : "";
+      let hex = mappedByCode ? normHex(mappedByCode.hex) : fallbackHex;
+
+      if (!colorName) {
+        const knownColors = [
+          { re: /SUNFLOWER\s*YELLOW/i, name: "Sunflower Yellow", hex: "#FEC600" },
+          { re: /JADE\s*WHITE/i, name: "Jade White", hex: "#FFFFFF" },
+          { re: /MATTE\s*CHARCOAL|CHARCOAL/i, name: "Matte Charcoal", hex: "#2A2C2E" },
+          { re: /YELLOW|JAUNE/i, name: "Yellow", hex: "#F4EE2A" },
+          { re: /GREY|GRAY|GRIS/i, name: "Gray", hex: "#8E9089" },
+          { re: /BLACK|NOIR/i, name: "Black", hex: "#1B1B1B" },
+          { re: /WHITE|BLANC/i, name: "White", hex: "#FFFFFF" },
+          { re: /RED|ROUGE/i, name: "Red", hex: "#C12E1F" },
+          { re: /BLUE|BLEU/i, name: "Blue", hex: "#0A2989" },
+          { re: /GREEN|VERT/i, name: "Green", hex: "#00AE42" },
+          { re: /ORANGE/i, name: "Orange", hex: "#FF6A13" }
+        ];
+        for (const c of knownColors) {
+          if (c.re.test(txt)) {
+            colorName = c.name;
+            hex = c.hex;
+            break;
+          }
+        }
+      }
+
+      if (!colorName) {
+        const lines = txt.split(/\r?\n/).map((l) => l.trim()).filter((l) => l.length >= 3);
+        const candidate = lines.find((l) => !/^(PLA|PETG|ABS|ASA|TPU|BAMBU|LAB|1000G|1KG|NET|WEIGHT)/i.test(l));
+        colorName = candidate ? candidate.slice(0, 32) : "";
+      }
+
+      return { brand, material, colorName, code, hex, spools: 1, grams };
+    }
+
+    async function recognizeFromImageSrc(src) {
+      showStatus("Reconnaissance de l'étiquette en cours...", "info");
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = reject;
+        img.src = src;
       });
+
+      const fallbackHex = extractDominantHex(img);
+
+      if (typeof Tesseract === "undefined") {
+        showStatus("Module OCR indisponible : teinte extraite, vérifiez les champs puis cliquez sur Enregistrer en stock.", "warn");
+        openModal({ colorName: "", code: "", hex: fallbackHex, spools: 1, grams: 1000 }, null, "");
+        return;
+      }
+
+      try {
+        const worker = await Tesseract.createWorker("eng");
+        const { data } = await worker.recognize(img);
+        await worker.terminate();
+        const rawText = data?.text || "";
+        const parsed = parseSpoolFromOcr(rawText, fallbackHex);
+        const foundCodeMsg = parsed.code && COLOR_CODE_MAP[parsed.code]
+          ? `Code ${parsed.code} reconnu (${parsed.colorName}) : `
+          : "Analyse terminée : ";
+        showStatus(`${foundCodeMsg}vérifiez les champs puis cliquez sur Enregistrer en stock.`, "success");
+        openModal(parsed, null, rawText);
+      } catch (err) {
+        showStatus(`Lecture OCR partielle (${err.message}) : vérifiez les champs puis cliquez sur Enregistrer en stock.`, "warn");
+        openModal({ colorName: "", code: "", hex: fallbackHex, spools: 1, grams: 1000 }, null, "");
+      }
     }
 
     function stopWebcam() {
@@ -381,135 +488,158 @@
         activeStream.getTracks().forEach((t) => t.stop());
         activeStream = null;
       }
-      el.webcamModal.classList.add("hidden");
+      $("webcamModal").classList.add("hidden");
     }
 
-    el.presetButtons.addEventListener("click", (e) => {
-      const btn = e.target.closest("button[data-preset]");
-      if (btn && PRESETS[Number(btn.dataset.preset)]) applyPreset(PRESETS[Number(btn.dataset.preset)]);
-    });
-
-    el.fColorPicker.addEventListener("input", () => { el.fHex.value = el.fColorPicker.value.toUpperCase(); });
-    el.fHex.addEventListener("input", () => {
-      if (/^#[0-9A-Fa-f]{6}$/.test(el.fHex.value.trim())) el.fColorPicker.value = el.fHex.value.trim();
-    });
-
-    el.spoolForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const record = {
-        id: editingId || ("spool_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7)),
-        brand: el.fBrand.value.trim() || "Bambu Lab",
-        material: el.fMaterial.value,
-        colorName: el.fColorName.value.trim(),
-        code: el.fCode.value.trim(),
-        hex: normalizeHex(el.fHex.value),
-        spools: Math.max(0, parseInt(el.fSpools.value, 10) || 0),
-        grams: Math.max(0, parseInt(el.fGrams.value, 10) || 0),
-        photo: currentPhotoDataUrl || ""
-      };
-      const prevItems = items;
-      items = editingId ? items.map((it) => (it.id === editingId ? record : it)) : [record, ...items];
-      if (!saveItems()) { items = prevItems; return; }
+    document.addEventListener("DOMContentLoaded", async () => {
+      await loadColorCodeMap();
+      loadItems();
       render();
-      showStatus(editingId ? `Filament "${record.colorName}" mis à jour.` : `Filament "${record.colorName}" enregistré en stock.`, "success");
-      closeModal();
-    });
 
-    el.stockGrid.addEventListener("click", (e) => {
-      const btn = e.target.closest("button[data-action]");
-      if (!btn) return;
-      const target = items.find((it) => it.id === btn.dataset.id);
-      if (!target) return;
-      const action = btn.dataset.action;
-      if (action === "view-photo" && target.photo) {
-        el.viewerImg.src = target.photo;
-        el.viewerModal.classList.remove("hidden");
-        return;
-      }
-      if (action === "inc-spool") { target.spools = (Number(target.spools) || 0) + 1; target.grams = (Number(target.grams) || 0) + 1000; }
-      else if (action === "dec-spool") { target.spools = Math.max(0, (Number(target.spools) || 0) - 1); }
-      else if (action === "sub-50g") { target.grams = Math.max(0, (Number(target.grams) || 0) - 50); }
-      else if (action === "edit") { openModal(target, target.id); return; }
-      else if (action === "delete") { items = items.filter((it) => it.id !== target.id); showStatus(`Référence "${target.colorName}" supprimée.`, "info"); }
-      saveItems();
-      render();
-    });
+      $("fColorPicker").addEventListener("input", () => { $("fHex").value = $("fColorPicker").value.toUpperCase(); });
+      $("fHex").addEventListener("input", () => {
+        if (/^#[0-9A-Fa-f]{6}$/.test($("fHex").value.trim())) $("fColorPicker").value = $("fHex").value.trim();
+      });
 
-    document.getElementById("btnFormFile").addEventListener("click", () => { el.photoInput.value = ""; el.photoInput.click(); });
-    el.photoInput.addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async () => setPhotoPreview(await compressDataUrl(String(reader.result)));
-      reader.readAsDataURL(file);
-    });
-
-    document.getElementById("btnFormWebcam").addEventListener("click", async () => {
-      if (!navigator.mediaDevices?.getUserMedia) { showStatus("Webcam indisponible.", "warn"); return; }
-      try {
-        activeStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
-        el.webcamVideo.srcObject = activeStream;
-        el.webcamModal.classList.remove("hidden");
-      } catch (err) {
-        showStatus("Accès webcam refusé (" + err.message + ").", "warn");
-      }
-    });
-
-    document.getElementById("btnCloseWebcam").addEventListener("click", stopWebcam);
-    document.getElementById("btnCancelWebcam").addEventListener("click", stopWebcam);
-    document.getElementById("btnSnapWebcam").addEventListener("click", async () => {
-      const v = el.webcamVideo;
-      const c = document.createElement("canvas");
-      c.width = v.videoWidth || 1280;
-      c.height = v.videoHeight || 720;
-      c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
-      const compressed = await compressDataUrl(c.toDataURL("image/jpeg", 0.85));
-      stopWebcam();
-      setPhotoPreview(compressed);
-    });
-
-    el.btnClearPhoto.addEventListener("click", () => setPhotoPreview(""));
-    document.getElementById("btnCloseViewer").addEventListener("click", () => el.viewerModal.classList.add("hidden"));
-    document.getElementById("btnOpenManual").addEventListener("click", () => openModal(null, null));
-    document.getElementById("btnCloseModal").addEventListener("click", closeModal);
-    document.getElementById("btnCancelModal").addEventListener("click", closeModal);
-    el.searchInput.addEventListener("input", render);
-    el.materialFilter.addEventListener("change", render);
-
-    document.getElementById("btnExportJson").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(items, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "spoolvault_3d_stock.json";
-      a.click();
-      URL.revokeObjectURL(url);
-      showStatus("Sauvegarde JSON exportée.", "success");
-    });
-
-    document.getElementById("btnImportJson").addEventListener("click", () => { el.jsonInput.value = ""; el.jsonInput.click(); });
-    el.jsonInput.addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result));
-          if (!Array.isArray(parsed)) throw new Error("Format invalide");
-          items = parsed;
-          saveItems();
-          render();
-          showStatus("Stock JSON importé avec succès.", "success");
-        } catch (err) {
-          showStatus("Import JSON impossible : " + err.message, "warn");
+      $("fCode").addEventListener("input", () => {
+        const code = $("fCode").value.trim().toUpperCase();
+        const mapped = COLOR_CODE_MAP[code];
+        if (mapped) {
+          $("fColorName").value = mapped.name;
+          $("fHex").value = normHex(mapped.hex);
+          $("fColorPicker").value = normHex(mapped.hex);
+          if (mapped.material) $("fMaterial").value = mapped.material;
         }
-      };
-      reader.readAsText(file);
-    });
+      });
 
-    renderPresets();
-    loadItems();
-    render();
+      $("btnDownloadColors").addEventListener("click", () => {
+        downloadCouleurJson();
+        showStatus("Fichier couleur.json téléchargé.", "success");
+      });
+
+      $("btnOpenManual").addEventListener("click", () => openModal(null, null, ""));
+      $("btnCloseModal").addEventListener("click", closeModal);
+      $("btnCancelModal").addEventListener("click", closeModal);
+      $("searchInput").addEventListener("input", render);
+      $("materialFilter").addEventListener("change", render);
+
+      $("btnScanFile").addEventListener("click", () => {
+        $("photoInput").value = "";
+        $("photoInput").click();
+      });
+
+      $("photoInput").addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => recognizeFromImageSrc(String(reader.result));
+        reader.readAsDataURL(file);
+      });
+
+      $("btnScanWebcam").addEventListener("click", async () => {
+        if (!navigator.mediaDevices?.getUserMedia) {
+          showStatus("Webcam non disponible : utilisez Scanner photo.", "warn");
+          return;
+        }
+        try {
+          activeStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+          $("webcamVideo").srcObject = activeStream;
+          $("webcamModal").classList.remove("hidden");
+        } catch (err) {
+          showStatus("Accès webcam refusé ou indisponible (" + err.message + ").", "warn");
+        }
+      });
+
+      $("btnCloseWebcam").addEventListener("click", stopWebcam);
+      $("btnCancelWebcam").addEventListener("click", stopWebcam);
+      $("btnSnapWebcam").addEventListener("click", async () => {
+        const v = $("webcamVideo");
+        const c = document.createElement("canvas");
+        c.width = v.videoWidth || 1280;
+        c.height = v.videoHeight || 720;
+        c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+        const dataUrl = c.toDataURL("image/jpeg", 0.9);
+        stopWebcam();
+        await recognizeFromImageSrc(dataUrl);
+      });
+
+      $("spoolForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const rec = {
+          id: editingId || ("s_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
+          brand: $("fBrand").value.trim() || "Bambu Lab",
+          material: $("fMaterial").value,
+          colorName: $("fColorName").value.trim(),
+          code: $("fCode").value.trim().toUpperCase(),
+          hex: normHex($("fHex").value),
+          spools: Math.max(0, parseInt($("fSpools").value, 10) || 0),
+          grams: Math.max(0, parseInt($("fGrams").value, 10) || 0)
+        };
+
+        items = editingId ? items.map((x) => (x.id === editingId ? rec : x)) : [rec, ...items];
+        saveItems();
+
+        let jsonSavedMsg = "";
+        if ($("fSaveToJson").checked && rec.code) {
+          const entry = { name: rec.colorName, hex: rec.hex, material: rec.material };
+          COLOR_CODE_MAP[rec.code] = entry;
+          learnedColors[rec.code] = entry;
+          saveLearnedColors();
+          downloadCouleurJson();
+          jsonSavedMsg = " + couleur.json téléchargé";
+        }
+
+        render();
+        closeModal();
+        showStatus(`Filament "${rec.colorName}" enregistré en stock${jsonSavedMsg}.`, "success");
+      });
+
+      $("stockGrid").addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-act]");
+        if (!b) return;
+        const it = items.find((x) => x.id === b.dataset.id);
+        if (!it) return;
+        const act = b.dataset.act;
+        if (act === "inc") { it.spools = (Number(it.spools) || 0) + 1; it.grams = (Number(it.grams) || 0) + 1000; }
+        else if (act === "dec") { it.spools = Math.max(0, (Number(it.spools) || 0) - 1); }
+        else if (act === "sub50") { it.grams = Math.max(0, (Number(it.grams) || 0) - 50); }
+        else if (act === "edit") { openModal(it, it.id, ""); return; }
+        else if (act === "del") { items = items.filter((x) => x.id !== it.id); showStatus(`Référence "${it.colorName}" supprimée.`, "info"); }
+        saveItems();
+        render();
+      });
+
+      $("btnExportJson").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(items, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "spoolvault_3d_stock.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        showStatus("Sauvegarde du stock JSON exportée.", "success");
+      });
+
+      $("btnImportJson").addEventListener("click", () => { $("jsonInput").value = ""; $("jsonInput").click(); });
+      $("jsonInput").addEventListener("change", (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const p = JSON.parse(String(r.result));
+            if (!Array.isArray(p)) throw new Error("Format invalide");
+            items = p;
+            saveItems();
+            render();
+            showStatus("Stock JSON importé avec succès.", "success");
+          } catch (err) {
+            showStatus("Import impossible : " + err.message, "warn");
+          }
+        };
+        r.readAsText(f);
+      });
+    });
   </script>
 </body>
 </html>
