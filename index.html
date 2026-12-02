@@ -26,15 +26,18 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <button id="btnOpenApi" type="button" class="px-3 py-2 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700">
           Clé IA
         </button>
         <button id="btnOpenManual" type="button" class="px-3 py-2 text-xs font-semibold rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950">
           + Ajout manuel
         </button>
+        <button id="btnOpenWebcam" type="button" class="px-3 py-2 text-xs font-semibold rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950">
+          Webcam PC
+        </button>
         <button id="btnOpenCamera" type="button" class="px-3 py-2 text-xs font-semibold rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950">
-          Scanner photo
+          Photo / Fichier
         </button>
       </div>
     </div>
@@ -57,6 +60,23 @@
 
     <section id="stockGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></section>
   </main>
+
+  <!-- Modale Webcam PC -->
+  <div id="webcamModal" class="fixed inset-0 z-40 hidden bg-black/80 flex items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-slate-900 border border-slate-700 p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold">Capture Webcam</h2>
+        <button id="btnCloseWebcam" type="button" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <div class="rounded-xl overflow-hidden bg-black aspect-video flex items-center justify-center">
+        <video id="webcamVideo" autoplay playsinline class="w-full h-full object-cover"></video>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button id="btnCancelWebcam" type="button" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm">Annuler</button>
+        <button id="btnSnapWebcam" type="button" class="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm">Prendre la photo et analyser</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Modale Ajout / Édition -->
   <div id="spoolModal" class="fixed inset-0 z-40 hidden bg-black/75 flex items-center justify-center p-4">
@@ -130,9 +150,9 @@
         <button id="btnCloseApi" type="button" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
       </div>
       <p class="text-xs text-slate-400 leading-relaxed">
-        Optionnelle. Enregistrée uniquement dans votre navigateur (<span class="font-mono">localStorage</span>) pour analyser les photos d'étiquettes. Sans clé, l'ajout manuel reste pleinement actif.
+        Optionnelle. Enregistrée uniquement dans votre navigateur (<span class="font-mono">localStorage</span>). Sans clé, l'ajout manuel reste pleinement actif.
       </p>
-      <input id="apiKeyInput" type="password" placeholder="AIza..." class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm font-mono" />
+      <input id="apiKeyInput" type="password" placeholder="AIza... ou AQ...." class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm font-mono" />
       <div class="flex justify-end gap-2">
         <button id="btnClearApi" type="button" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs">Effacer</button>
         <button id="btnSaveApi" type="button" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs">Enregistrer la clé</button>
@@ -148,6 +168,7 @@
 
     let items = [];
     let editingId = null;
+    let activeStream = null;
 
     const el = {
       stockGrid: document.getElementById("stockGrid"),
@@ -168,7 +189,9 @@
       fGrams: document.getElementById("fGrams"),
       apiModal: document.getElementById("apiModal"),
       apiKeyInput: document.getElementById("apiKeyInput"),
-      photoInput: document.getElementById("photoInput")
+      photoInput: document.getElementById("photoInput"),
+      webcamModal: document.getElementById("webcamModal"),
+      webcamVideo: document.getElementById("webcamVideo")
     };
 
     function showStatus(msg, type = "info") {
@@ -206,12 +229,18 @@
       return "#FEC600";
     }
 
+    function normalizeMaterial(mat) {
+      const m = (mat || "PLA").toUpperCase();
+      const allowed = ["PLA", "PETG", "ABS", "ASA", "TPU"];
+      return allowed.find((a) => m.includes(a)) || "PLA";
+    }
+
     function openModal(prefill = null, editId = null) {
       editingId = editId;
       el.modalTitle.textContent = editId ? "Modifier le filament" : "Ajouter un filament";
       const hex = normalizeHex(prefill?.hex || "#FEC600");
       el.fBrand.value = prefill?.brand || "Bambu Lab";
-      el.fMaterial.value = prefill?.material || "PLA";
+      el.fMaterial.value = normalizeMaterial(prefill?.material);
       el.fColorName.value = prefill?.colorName || "";
       el.fCode.value = prefill?.code || "";
       el.fHex.value = hex;
@@ -260,7 +289,7 @@
       if (filtered.length === 0) {
         el.stockGrid.innerHTML = `
           <div class="col-span-full rounded-2xl border border-dashed border-slate-700 p-8 text-center text-slate-400">
-            Aucun filament enregistré correspondant. Utilisez <strong class="text-slate-200">+ Ajout manuel</strong> ou <strong class="text-slate-200">Scanner photo</strong>.
+            Aucun filament enregistré correspondant. Utilisez <strong class="text-slate-200">+ Ajout manuel</strong>, <strong class="text-slate-200">Webcam PC</strong> ou <strong class="text-slate-200">Photo / Fichier</strong>.
           </div>
         `;
         return;
@@ -397,51 +426,69 @@
       localStorage.removeItem(API_KEY_STORAGE);
     });
 
-    // Scan photo avec repli sûr vers le formulaire manuel
-    document.getElementById("btnOpenCamera").addEventListener("click", () => {
-      el.photoInput.value = "";
-      el.photoInput.click();
-    });
+    // Détection automatique d'un modèle Gemini compatible avec la clé
+    async function resolveGeminiRequest(apiKey) {
+      const isBearer = apiKey.startsWith("AQ.");
+      const baseHeaders = { "Content-Type": "application/json" };
+      if (isBearer) baseHeaders["Authorization"] = `Bearer ${apiKey}`;
 
-    el.photoInput.addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
+      const listUrl = isBearer
+        ? "https://generativelanguage.googleapis.com/v1beta/models"
+        : `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`;
 
-      const apiKey = localStorage.getItem(API_KEY_STORAGE) || "";
+      const listResp = await fetch(listUrl, { headers: isBearer ? { Authorization: `Bearer ${apiKey}` } : {} });
+      if (!listResp.ok) {
+        const errBody = await listResp.text();
+        throw new Error(`HTTP ${listResp.status} (${errBody.slice(0, 120)})`);
+      }
+
+      const listData = await listResp.json();
+      const models = (listData.models || []).filter((m) =>
+        Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent")
+      );
+
+      const preferred =
+        models.find((m) => m.name.includes("flash") && !m.name.includes("8b")) ||
+        models.find((m) => m.name.includes("flash")) ||
+        models[0];
+
+      if (!preferred) throw new Error("Aucun modèle generateContent disponible pour cette clé");
+
+      const genUrl = isBearer
+        ? `https://generativelanguage.googleapis.com/v1beta/${preferred.name}:generateContent`
+        : `https://generativelanguage.googleapis.com/v1beta/${preferred.name}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      return { genUrl, baseHeaders };
+    }
+
+    async function analyzeBase64Image(base64, mimeType) {
+      const apiKey = (localStorage.getItem(API_KEY_STORAGE) || "").trim();
       if (!apiKey) {
-        showStatus("Aucune clé API configurée : renseignez les champs de l'étiquette manuellement puis cliquez sur Enregistrer en stock.", "warn");
+        showStatus("Aucune clé API configurée : saisissez les champs de l'étiquette puis cliquez sur Enregistrer en stock.", "warn");
         openModal({ colorName: "", code: "", hex: "#808080", spools: 1, grams: 1000 }, null);
         return;
       }
 
-      showStatus("Analyse de la photo en cours...", "info");
+      showStatus("Analyse de l'image en cours...", "info");
       try {
-        const base64 = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(String(reader.result).split(",")[1]);
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
+        const { genUrl, baseHeaders } = await resolveGeminiRequest(apiKey);
+        const resp = await fetch(genUrl, {
+          method: "POST",
+          headers: baseHeaders,
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: "Extract 3D printing filament spool label info as JSON with keys: brand, material (PLA, PETG, ABS, ASA, or TPU), colorName, code, hex (#RRGGBB matching the filament color), grams (number, default 1000)." },
+                { inlineData: { mimeType: mimeType || "image/jpeg", data: base64 } }
+              ]
+            }],
+            generationConfig: { responseMimeType: "application/json" }
+          })
         });
 
-        const resp = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{
-                parts: [
-                  { text: "Extract filament label info as JSON with keys: brand, material (PLA/PETG/ABS/ASA/TPU), colorName, code, hex (#RRGGBB), grams (number)." },
-                  { inlineData: { mimeType: file.type || "image/jpeg", data: base64 } }
-                ]
-              }],
-              generationConfig: { responseMimeType: "application/json" }
-            })
-          }
-        );
-
         if (!resp.ok) {
-          throw new Error(`HTTP ${resp.status}`);
+          const errText = await resp.text();
+          throw new Error(`HTTP ${resp.status} (${errText.slice(0, 120)})`);
         }
 
         const data = await resp.json();
@@ -450,9 +497,63 @@
         showStatus("Étiquette lue : vérifiez les champs puis cliquez sur Enregistrer en stock.", "success");
         openModal(parsed, null);
       } catch (err) {
-        showStatus(`Lecture IA indisponible (${err.message}) : saisissez les infos de l'étiquette puis cliquez sur Enregistrer en stock.`, "warn");
+        showStatus(`Lecture IA indisponible (${err.message}) : saisissez les infos puis cliquez sur Enregistrer en stock.`, "warn");
         openModal({ colorName: "", code: "", hex: "#808080", spools: 1, grams: 1000 }, null);
       }
+    }
+
+    // Bouton Photo / Fichier
+    document.getElementById("btnOpenCamera").addEventListener("click", () => {
+      el.photoInput.value = "";
+      el.photoInput.click();
+    });
+
+    el.photoInput.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const base64 = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(",")[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+      await analyzeBase64Image(base64, file.type || "image/jpeg");
+    });
+
+    // Bouton Webcam PC
+    function stopWebcam() {
+      if (activeStream) {
+        activeStream.getTracks().forEach((t) => t.stop());
+        activeStream = null;
+      }
+      el.webcamModal.classList.add("hidden");
+    }
+
+    document.getElementById("btnOpenWebcam").addEventListener("click", async () => {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        showStatus("Webcam non prise en charge sur ce navigateur : utilisez Photo / Fichier.", "warn");
+        return;
+      }
+      try {
+        activeStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+        el.webcamVideo.srcObject = activeStream;
+        el.webcamModal.classList.remove("hidden");
+      } catch (err) {
+        showStatus("Accès webcam refusé ou indisponible (" + err.message + ").", "warn");
+      }
+    });
+
+    document.getElementById("btnCloseWebcam").addEventListener("click", stopWebcam);
+    document.getElementById("btnCancelWebcam").addEventListener("click", stopWebcam);
+    document.getElementById("btnSnapWebcam").addEventListener("click", async () => {
+      const video = el.webcamVideo;
+      const canvas = document.createElement("canvas");
+      canvas.width = video.videoWidth || 1280;
+      canvas.height = video.videoHeight || 720;
+      canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
+      stopWebcam();
+      await analyzeBase64Image(dataUrl.split(",")[1], "image/jpeg");
     });
 
     loadItems();
