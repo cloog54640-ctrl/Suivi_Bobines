@@ -27,17 +27,14 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <button id="btnOpenApi" type="button" class="px-3 py-2 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700">
-          Clé IA
+        <button id="btnExportJson" type="button" class="px-3 py-2 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700">
+          Export JSON
+        </button>
+        <button id="btnImportJson" type="button" class="px-3 py-2 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700">
+          Import JSON
         </button>
         <button id="btnOpenManual" type="button" class="px-3 py-2 text-xs font-semibold rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950">
-          + Ajout manuel
-        </button>
-        <button id="btnOpenWebcam" type="button" class="px-3 py-2 text-xs font-semibold rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950">
-          Webcam PC
-        </button>
-        <button id="btnOpenCamera" type="button" class="px-3 py-2 text-xs font-semibold rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950">
-          Photo / Fichier
+          + Ajouter un filament
         </button>
       </div>
     </div>
@@ -61,29 +58,17 @@
     <section id="stockGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></section>
   </main>
 
-  <!-- Modale Webcam PC -->
-  <div id="webcamModal" class="fixed inset-0 z-40 hidden bg-black/80 flex items-center justify-center p-4">
-    <div class="w-full max-w-lg rounded-2xl bg-slate-900 border border-slate-700 p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-base font-bold">Capture Webcam</h2>
-        <button id="btnCloseWebcam" type="button" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
-      </div>
-      <div class="rounded-xl overflow-hidden bg-black aspect-video flex items-center justify-center">
-        <video id="webcamVideo" autoplay playsinline class="w-full h-full object-cover"></video>
-      </div>
-      <div class="flex justify-end gap-2">
-        <button id="btnCancelWebcam" type="button" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm">Annuler</button>
-        <button id="btnSnapWebcam" type="button" class="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm">Prendre la photo et analyser</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Modale Ajout / Édition -->
   <div id="spoolModal" class="fixed inset-0 z-40 hidden bg-black/75 flex items-center justify-center p-4">
-    <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+    <div class="w-full max-w-lg rounded-2xl bg-slate-900 border border-slate-700 p-5 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h2 id="modalTitle" class="text-base font-bold">Ajouter un filament</h2>
         <button id="btnCloseModal" type="button" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+
+      <div>
+        <label class="block text-xs text-slate-400 mb-1.5">Pré-remplissage rapide (optionnel)</label>
+        <div class="flex flex-wrap gap-1.5" id="presetButtons"></div>
       </div>
 
       <form id="spoolForm" class="space-y-3">
@@ -134,6 +119,20 @@
           </div>
         </div>
 
+        <div class="rounded-xl bg-slate-800/60 border border-slate-700/80 p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-slate-300 font-medium">Photo témoin (optionnelle)</span>
+            <div class="flex items-center gap-2">
+              <button id="btnFormWebcam" type="button" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs">Webcam</button>
+              <button id="btnFormFile" type="button" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs">Fichier / Photo</button>
+              <button id="btnClearPhoto" type="button" class="px-2 py-1 rounded text-xs text-rose-400 hover:text-rose-300 hidden">Retirer</button>
+            </div>
+          </div>
+          <div id="photoPreviewWrap" class="hidden">
+            <img id="photoPreviewImg" src="" alt="Aperçu étiquette" class="h-24 rounded-lg object-cover border border-slate-700" />
+          </div>
+        </div>
+
         <div class="pt-2 flex justify-end gap-2">
           <button id="btnCancelModal" type="button" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm">Annuler</button>
           <button id="btnSaveSpool" type="submit" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm">Enregistrer en stock</button>
@@ -142,32 +141,49 @@
     </div>
   </div>
 
-  <!-- Modale Clé API Gemini -->
-  <div id="apiModal" class="fixed inset-0 z-40 hidden bg-black/75 flex items-center justify-center p-4">
-    <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 p-5 space-y-4">
+  <!-- Modale Webcam -->
+  <div id="webcamModal" class="fixed inset-0 z-50 hidden bg-black/85 flex items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-slate-900 border border-slate-700 p-5 space-y-4">
       <div class="flex items-center justify-between">
-        <h2 class="text-base font-bold">Clé API Google AI Studio (Scan photo)</h2>
-        <button id="btnCloseApi" type="button" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+        <h2 class="text-base font-bold">Capture Webcam</h2>
+        <button id="btnCloseWebcam" type="button" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
       </div>
-      <p class="text-xs text-slate-400 leading-relaxed">
-        Optionnelle. Enregistrée uniquement dans votre navigateur (<span class="font-mono">localStorage</span>). Sans clé, l'ajout manuel reste pleinement actif.
-      </p>
-      <input id="apiKeyInput" type="password" placeholder="AIza... ou AQ...." class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm font-mono" />
+      <div class="rounded-xl overflow-hidden bg-black aspect-video flex items-center justify-center">
+        <video id="webcamVideo" autoplay playsinline class="w-full h-full object-cover"></video>
+      </div>
       <div class="flex justify-end gap-2">
-        <button id="btnClearApi" type="button" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs">Effacer</button>
-        <button id="btnSaveApi" type="button" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs">Enregistrer la clé</button>
+        <button id="btnCancelWebcam" type="button" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm">Annuler</button>
+        <button id="btnSnapWebcam" type="button" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm">Capturer la photo</button>
       </div>
     </div>
   </div>
 
+  <!-- Visionneuse Photo -->
+  <div id="viewerModal" class="fixed inset-0 z-50 hidden bg-black/90 flex items-center justify-center p-4">
+    <div class="max-w-2xl w-full space-y-3 text-center">
+      <img id="viewerImg" src="" alt="Photo filament" class="max-h-[78vh] mx-auto rounded-xl border border-slate-700" />
+      <button id="btnCloseViewer" type="button" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm">Fermer</button>
+    </div>
+  </div>
+
   <input id="photoInput" type="file" accept="image/*" capture="environment" class="hidden" />
+  <input id="jsonInput" type="file" accept=".json,application/json" class="hidden" />
 
   <script>
-    const STORAGE_KEY = "spoolvault_3d_items_v1";
-    const API_KEY_STORAGE = "spoolvault_3d_gemini_key_v1";
+    const STORAGE_KEY = "spoolvault_3d_items_v2";
+
+    const PRESETS = [
+      { label: "Sunflower Yellow (10402)", brand: "Bambu Lab", material: "PLA", colorName: "Sunflower Yellow", code: "10402", hex: "#FEC600" },
+      { label: "PETG Gris", brand: "Bambu Lab", material: "PETG", colorName: "Gris / Gray", code: "", hex: "#808080" },
+      { label: "PLA Noir Mat", brand: "Bambu Lab", material: "PLA", colorName: "Matte Charcoal", code: "11101", hex: "#2A2C2E" },
+      { label: "PLA Blanc Jade", brand: "Bambu Lab", material: "PLA", colorName: "Jade White", code: "10100", hex: "#FFFFFF" },
+      { label: "PLA Rouge", brand: "Bambu Lab", material: "PLA", colorName: "Red", code: "10200", hex: "#C12E1F" },
+      { label: "PLA Bleu", brand: "Bambu Lab", material: "PLA", colorName: "Blue", code: "10600", hex: "#0A56B3" }
+    ];
 
     let items = [];
     let editingId = null;
+    let currentPhotoDataUrl = "";
     let activeStream = null;
 
     const el = {
@@ -176,6 +192,7 @@
       statusBanner: document.getElementById("statusBanner"),
       searchInput: document.getElementById("searchInput"),
       materialFilter: document.getElementById("materialFilter"),
+      presetButtons: document.getElementById("presetButtons"),
       spoolModal: document.getElementById("spoolModal"),
       modalTitle: document.getElementById("modalTitle"),
       spoolForm: document.getElementById("spoolForm"),
@@ -187,11 +204,15 @@
       fHex: document.getElementById("fHex"),
       fSpools: document.getElementById("fSpools"),
       fGrams: document.getElementById("fGrams"),
-      apiModal: document.getElementById("apiModal"),
-      apiKeyInput: document.getElementById("apiKeyInput"),
+      photoPreviewWrap: document.getElementById("photoPreviewWrap"),
+      photoPreviewImg: document.getElementById("photoPreviewImg"),
+      btnClearPhoto: document.getElementById("btnClearPhoto"),
       photoInput: document.getElementById("photoInput"),
+      jsonInput: document.getElementById("jsonInput"),
       webcamModal: document.getElementById("webcamModal"),
-      webcamVideo: document.getElementById("webcamVideo")
+      webcamVideo: document.getElementById("webcamVideo"),
+      viewerModal: document.getElementById("viewerModal"),
+      viewerImg: document.getElementById("viewerImg")
     };
 
     function showStatus(msg, type = "info") {
@@ -218,8 +239,10 @@
     function saveItems() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        return true;
       } catch (err) {
-        showStatus("Impossible d'enregistrer dans le stockage local : " + err.message, "warn");
+        showStatus("Stockage local plein (photo trop lourde ?) : " + err.message, "warn");
+        return false;
       }
     }
 
@@ -229,10 +252,39 @@
       return "#FEC600";
     }
 
-    function normalizeMaterial(mat) {
-      const m = (mat || "PLA").toUpperCase();
-      const allowed = ["PLA", "PETG", "ABS", "ASA", "TPU"];
-      return allowed.find((a) => m.includes(a)) || "PLA";
+    function setPhotoPreview(dataUrl) {
+      currentPhotoDataUrl = dataUrl || "";
+      if (currentPhotoDataUrl) {
+        el.photoPreviewImg.src = currentPhotoDataUrl;
+        el.photoPreviewWrap.classList.remove("hidden");
+        el.btnClearPhoto.classList.remove("hidden");
+      } else {
+        el.photoPreviewImg.src = "";
+        el.photoPreviewWrap.classList.add("hidden");
+        el.btnClearPhoto.classList.add("hidden");
+      }
+    }
+
+    function applyPreset(preset) {
+      const hex = normalizeHex(preset.hex);
+      el.fBrand.value = preset.brand;
+      el.fMaterial.value = preset.material;
+      el.fColorName.value = preset.colorName;
+      el.fCode.value = preset.code;
+      el.fHex.value = hex;
+      el.fColorPicker.value = hex;
+    }
+
+    function renderPresets() {
+      el.presetButtons.innerHTML = PRESETS.map((p, idx) => {
+        const safeHex = normalizeHex(p.hex);
+        return `
+          <button type="button" data-preset="${idx}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs">
+            <span class="w-2.5 h-2.5 rounded-full border border-white/20" style="background:${safeHex}"></span>
+            <span>${p.label}</span>
+          </button>
+        `;
+      }).join("");
     }
 
     function openModal(prefill = null, editId = null) {
@@ -240,13 +292,14 @@
       el.modalTitle.textContent = editId ? "Modifier le filament" : "Ajouter un filament";
       const hex = normalizeHex(prefill?.hex || "#FEC600");
       el.fBrand.value = prefill?.brand || "Bambu Lab";
-      el.fMaterial.value = normalizeMaterial(prefill?.material);
+      el.fMaterial.value = prefill?.material || "PLA";
       el.fColorName.value = prefill?.colorName || "";
       el.fCode.value = prefill?.code || "";
       el.fHex.value = hex;
       el.fColorPicker.value = hex;
       el.fSpools.value = prefill?.spools ?? 1;
       el.fGrams.value = prefill?.grams ?? 1000;
+      setPhotoPreview(prefill?.photo || "");
       el.spoolModal.classList.remove("hidden");
       el.fColorName.focus();
     }
@@ -254,6 +307,7 @@
     function closeModal() {
       el.spoolModal.classList.add("hidden");
       editingId = null;
+      setPhotoPreview("");
     }
 
     function renderSpoolSvg(hex, grams, spools) {
@@ -289,7 +343,7 @@
       if (filtered.length === 0) {
         el.stockGrid.innerHTML = `
           <div class="col-span-full rounded-2xl border border-dashed border-slate-700 p-8 text-center text-slate-400">
-            Aucun filament enregistré correspondant. Utilisez <strong class="text-slate-200">+ Ajout manuel</strong>, <strong class="text-slate-200">Webcam PC</strong> ou <strong class="text-slate-200">Photo / Fichier</strong>.
+            Aucun filament enregistré correspondant. Cliquez sur <strong class="text-slate-200">+ Ajouter un filament</strong> pour démarrer.
           </div>
         `;
         return;
@@ -297,6 +351,9 @@
 
       el.stockGrid.innerHTML = filtered.map((it) => {
         const safeHex = normalizeHex(it.hex);
+        const photoBtn = it.photo
+          ? `<button type="button" data-action="view-photo" data-id="${it.id}" class="text-xs text-sky-400 hover:text-sky-300">Photo</button>`
+          : "";
         return `
           <article class="rounded-2xl bg-slate-900 border border-slate-800 p-4 flex flex-col justify-between gap-4">
             <div class="flex items-start gap-3">
@@ -330,6 +387,7 @@
                 <button type="button" data-action="sub-50g" data-id="${it.id}" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs">-50g</button>
               </div>
               <div class="flex items-center gap-2">
+                ${photoBtn}
                 <button type="button" data-action="edit" data-id="${it.id}" class="text-xs text-slate-300 hover:text-amber-400">Modifier</button>
                 <button type="button" data-action="delete" data-id="${it.id}" class="text-xs text-rose-400 hover:text-rose-300">Suppr.</button>
               </div>
@@ -338,6 +396,13 @@
         `;
       }).join("");
     }
+
+    el.presetButtons.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-preset]");
+      if (!btn) return;
+      const preset = PRESETS[Number(btn.dataset.preset)];
+      if (preset) applyPreset(preset);
+    });
 
     el.fColorPicker.addEventListener("input", () => {
       el.fHex.value = el.fColorPicker.value.toUpperCase();
@@ -359,19 +424,26 @@
         code: el.fCode.value.trim(),
         hex: normalizeHex(el.fHex.value),
         spools: Math.max(0, parseInt(el.fSpools.value, 10) || 0),
-        grams: Math.max(0, parseInt(el.fGrams.value, 10) || 0)
+        grams: Math.max(0, parseInt(el.fGrams.value, 10) || 0),
+        photo: currentPhotoDataUrl || ""
       };
 
-      if (editingId) {
-        items = items.map((it) => (it.id === editingId ? record : it));
-        showStatus(`Filament "${record.colorName}" mis à jour.`, "success");
-      } else {
-        items.unshift(record);
-        showStatus(`Filament "${record.colorName}" enregistré en stock.`, "success");
+      const nextItems = editingId
+        ? items.map((it) => (it.id === editingId ? record : it))
+        : [record, ...items];
+
+      const prevItems = items;
+      items = nextItems;
+      if (!saveItems()) {
+        items = prevItems;
+        return;
       }
 
-      saveItems();
       render();
+      showStatus(
+        editingId ? `Filament "${record.colorName}" mis à jour.` : `Filament "${record.colorName}" enregistré en stock.`,
+        "success"
+      );
       closeModal();
     });
 
@@ -383,6 +455,11 @@
       const target = items.find((it) => it.id === id);
       if (!target) return;
 
+      if (action === "view-photo" && target.photo) {
+        el.viewerImg.src = target.photo;
+        el.viewerModal.classList.remove("hidden");
+        return;
+      }
       if (action === "inc-spool") {
         target.spools = (Number(target.spools) || 0) + 1;
         target.grams = (Number(target.grams) || 0) + 1000;
@@ -402,108 +479,24 @@
       render();
     });
 
-    document.getElementById("btnOpenManual").addEventListener("click", () => openModal(null, null));
-    document.getElementById("btnCloseModal").addEventListener("click", closeModal);
-    document.getElementById("btnCancelModal").addEventListener("click", closeModal);
-    el.searchInput.addEventListener("input", render);
-    el.materialFilter.addEventListener("change", render);
-
-    // Clé API Gemini
-    document.getElementById("btnOpenApi").addEventListener("click", () => {
-      el.apiKeyInput.value = localStorage.getItem(API_KEY_STORAGE) || "";
-      el.apiModal.classList.remove("hidden");
-    });
-    document.getElementById("btnCloseApi").addEventListener("click", () => el.apiModal.classList.add("hidden"));
-    document.getElementById("btnSaveApi").addEventListener("click", () => {
-      const k = el.apiKeyInput.value.trim();
-      if (k) localStorage.setItem(API_KEY_STORAGE, k);
-      else localStorage.removeItem(API_KEY_STORAGE);
-      el.apiModal.classList.add("hidden");
-      showStatus(k ? "Clé API enregistrée localement." : "Clé API effacée.", "success");
-    });
-    document.getElementById("btnClearApi").addEventListener("click", () => {
-      el.apiKeyInput.value = "";
-      localStorage.removeItem(API_KEY_STORAGE);
-    });
-
-    // Détection automatique d'un modèle Gemini compatible avec la clé
-    async function resolveGeminiRequest(apiKey) {
-      const isBearer = apiKey.startsWith("AQ.");
-      const baseHeaders = { "Content-Type": "application/json" };
-      if (isBearer) baseHeaders["Authorization"] = `Bearer ${apiKey}`;
-
-      const listUrl = isBearer
-        ? "https://generativelanguage.googleapis.com/v1beta/models"
-        : `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`;
-
-      const listResp = await fetch(listUrl, { headers: isBearer ? { Authorization: `Bearer ${apiKey}` } : {} });
-      if (!listResp.ok) {
-        const errBody = await listResp.text();
-        throw new Error(`HTTP ${listResp.status} (${errBody.slice(0, 120)})`);
-      }
-
-      const listData = await listResp.json();
-      const models = (listData.models || []).filter((m) =>
-        Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent")
-      );
-
-      const preferred =
-        models.find((m) => m.name.includes("flash") && !m.name.includes("8b")) ||
-        models.find((m) => m.name.includes("flash")) ||
-        models[0];
-
-      if (!preferred) throw new Error("Aucun modèle generateContent disponible pour cette clé");
-
-      const genUrl = isBearer
-        ? `https://generativelanguage.googleapis.com/v1beta/${preferred.name}:generateContent`
-        : `https://generativelanguage.googleapis.com/v1beta/${preferred.name}:generateContent?key=${encodeURIComponent(apiKey)}`;
-
-      return { genUrl, baseHeaders };
+    // Redimensionnement léger pour garder un stockage local léger
+    function compressDataUrl(dataUrl, maxDim = 900) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round((img.width || 640) * scale));
+          canvas.height = Math.max(1, Math.round((img.height || 480) * scale));
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL("image/jpeg", 0.78));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
     }
 
-    async function analyzeBase64Image(base64, mimeType) {
-      const apiKey = (localStorage.getItem(API_KEY_STORAGE) || "").trim();
-      if (!apiKey) {
-        showStatus("Aucune clé API configurée : saisissez les champs de l'étiquette puis cliquez sur Enregistrer en stock.", "warn");
-        openModal({ colorName: "", code: "", hex: "#808080", spools: 1, grams: 1000 }, null);
-        return;
-      }
-
-      showStatus("Analyse de l'image en cours...", "info");
-      try {
-        const { genUrl, baseHeaders } = await resolveGeminiRequest(apiKey);
-        const resp = await fetch(genUrl, {
-          method: "POST",
-          headers: baseHeaders,
-          body: JSON.stringify({
-            contents: [{
-              parts: [
-                { text: "Extract 3D printing filament spool label info as JSON with keys: brand, material (PLA, PETG, ABS, ASA, or TPU), colorName, code, hex (#RRGGBB matching the filament color), grams (number, default 1000)." },
-                { inlineData: { mimeType: mimeType || "image/jpeg", data: base64 } }
-              ]
-            }],
-            generationConfig: { responseMimeType: "application/json" }
-          })
-        });
-
-        if (!resp.ok) {
-          const errText = await resp.text();
-          throw new Error(`HTTP ${resp.status} (${errText.slice(0, 120)})`);
-        }
-
-        const data = await resp.json();
-        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
-        const parsed = JSON.parse(rawText);
-        showStatus("Étiquette lue : vérifiez les champs puis cliquez sur Enregistrer en stock.", "success");
-        openModal(parsed, null);
-      } catch (err) {
-        showStatus(`Lecture IA indisponible (${err.message}) : saisissez les infos puis cliquez sur Enregistrer en stock.`, "warn");
-        openModal({ colorName: "", code: "", hex: "#808080", spools: 1, grams: 1000 }, null);
-      }
-    }
-
-    // Bouton Photo / Fichier
-    document.getElementById("btnOpenCamera").addEventListener("click", () => {
+    document.getElementById("btnFormFile").addEventListener("click", () => {
       el.photoInput.value = "";
       el.photoInput.click();
     });
@@ -511,53 +504,9 @@
     el.photoInput.addEventListener("change", async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
-      const base64 = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result).split(",")[1]);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-      await analyzeBase64Image(base64, file.type || "image/jpeg");
-    });
-
-    // Bouton Webcam PC
-    function stopWebcam() {
-      if (activeStream) {
-        activeStream.getTracks().forEach((t) => t.stop());
-        activeStream = null;
-      }
-      el.webcamModal.classList.add("hidden");
-    }
-
-    document.getElementById("btnOpenWebcam").addEventListener("click", async () => {
-      if (!navigator.mediaDevices?.getUserMedia) {
-        showStatus("Webcam non prise en charge sur ce navigateur : utilisez Photo / Fichier.", "warn");
-        return;
-      }
-      try {
-        activeStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
-        el.webcamVideo.srcObject = activeStream;
-        el.webcamModal.classList.remove("hidden");
-      } catch (err) {
-        showStatus("Accès webcam refusé ou indisponible (" + err.message + ").", "warn");
-      }
-    });
-
-    document.getElementById("btnCloseWebcam").addEventListener("click", stopWebcam);
-    document.getElementById("btnCancelWebcam").addEventListener("click", stopWebcam);
-    document.getElementById("btnSnapWebcam").addEventListener("click", async () => {
-      const video = el.webcamVideo;
-      const canvas = document.createElement("canvas");
-      canvas.width = video.videoWidth || 1280;
-      canvas.height = video.videoHeight || 720;
-      canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
-      const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
-      stopWebcam();
-      await analyzeBase64Image(dataUrl.split(",")[1], "image/jpeg");
-    });
-
-    loadItems();
-    render();
-  </script>
-</body>
-</html>
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const compressed = await compressDataUrl(String(reader.result));
+        setPhotoPreview(compressed);
+      };
+      reader.readAsDataURL
