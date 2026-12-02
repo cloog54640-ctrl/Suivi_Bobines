@@ -61,12 +61,12 @@
 
       <div id="ocrPreviewBox" class="hidden rounded-xl bg-slate-800/70 border border-slate-700 p-3 space-y-2">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-semibold text-emerald-400">Lecture par zone (3 zones) :</span>
+          <span class="text-xs font-semibold text-emerald-400">Lecture des 2 cadres :</span>
           <button id="btnSampleColorFromCrop" type="button" class="text-xs px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-slate-200">
             Reprendre teinte pastille
           </button>
         </div>
-        <p id="ocrRawText" class="text-xs font-mono text-slate-300 whitespace-pre-wrap max-h-28 overflow-y-auto"></p>
+        <p id="ocrRawText" class="text-xs font-mono text-slate-300 whitespace-pre-wrap max-h-24 overflow-y-auto"></p>
       </div>
 
       <form id="spoolForm" class="space-y-3">
@@ -130,45 +130,61 @@
     </div>
   </div>
 
-  <!-- Modale Webcam découpée en 3 zones -->
+  <!-- Modale Webcam : choix du matériau + 2 cadres (Code & Nom/Pastille avec marge) -->
   <div id="webcamModal" class="fixed inset-0 z-50 hidden bg-black/85 flex items-center justify-center p-4">
-    <div class="w-full max-w-2xl rounded-2xl bg-slate-900 border border-slate-700 p-5 space-y-4">
-      <div class="flex items-center justify-between gap-2">
+    <div class="w-full max-w-3xl rounded-2xl bg-slate-900 border border-slate-700 p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-base font-bold">Cadre de visée en 3 zones</h2>
-          <p class="text-xs text-slate-400">Alignez l'étiquette dans les 3 zones (Type PLA/PETG, Code 10402, Couleur/Pastille).</p>
+          <h2 class="text-base font-bold">Capture étiquette — 2 zones</h2>
+          <p class="text-xs text-slate-400">Choisis le type de filament puis aligne le code et la pastille/nom dans les cadres.</p>
         </div>
-        <button id="btnRotateWebcam" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold">
-          Pivoter 90°
-        </button>
-        <button id="btnCloseWebcam" type="button" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+
+        <div class="flex items-center gap-2">
+          <label for="webcamMaterialSelect" class="text-xs font-semibold text-amber-300">Type de filament :</label>
+          <select id="webcamMaterialSelect" class="rounded-lg bg-slate-800 border border-amber-400/70 px-3 py-1.5 text-xs font-semibold text-white">
+            <option value="PLA">PLA</option>
+            <option value="PETG">PETG</option>
+            <option value="ABS">ABS</option>
+            <option value="ASA">ASA</option>
+            <option value="TPU">TPU</option>
+          </select>
+          <button id="btnCloseWebcam" type="button" class="ml-2 text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+        </div>
       </div>
 
       <div class="relative rounded-xl overflow-hidden bg-black aspect-video flex items-center justify-center">
         <video id="webcamVideo" autoplay playsinline class="w-full h-full object-cover"></video>
 
-        <!-- Cadre global + 3 zones (gauche: Type, centre: Code, droite: Couleur/Pastille) -->
-        <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <div class="w-[88%] h-[56%] rounded-xl border-2 border-amber-400 shadow-[0_0_0_9999px_rgba(2,6,23,0.55)] grid grid-cols-3 divide-x divide-amber-400/70">
-            <div class="flex flex-col justify-between p-2 text-left">
-              <span class="px-1.5 py-0.5 rounded bg-slate-950/80 text-[10px] font-bold text-amber-300 w-fit">1. TYPE (PLA)</span>
-              <span class="text-[10px] text-amber-200/90">Ex: PLA Basic</span>
-            </div>
-            <div class="flex flex-col justify-between p-2 text-center">
-              <span class="mx-auto px-1.5 py-0.5 rounded bg-slate-950/80 text-[10px] font-bold text-sky-300">2. CODE (5 ch.)</span>
-              <span class="text-[10px] text-sky-200/90">Ex: 10402</span>
-            </div>
-            <div class="flex flex-col justify-between p-2 text-right">
-              <span class="ml-auto px-1.5 py-0.5 rounded bg-slate-950/80 text-[10px] font-bold text-emerald-300">3. COULEUR</span>
-              <span class="text-[10px] text-emerald-200/90">Pastille / Nom</span>
-            </div>
+        <!-- Calque des 2 zones (positions normalisées en % de l'image) -->
+        <div class="pointer-events-none absolute inset-0 bg-slate-950/45">
+          <!-- Zone 1 : Code couleur (ex. 10402) avec marge -->
+          <div
+            style="left: 49%; top: 53%; width: 14%; height: 15%;"
+            class="absolute rounded-md border-2 border-amber-400 bg-amber-400/10 shadow-lg"
+          >
+            <span class=" -top-5 left-0 absolute px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 text-[10px] font-bold whitespace-nowrap">
+              1. CODE (10402)
+            </span>
+          </div>
+
+          <!-- Zone 2 : Pastille + Nom couleur (ex. Sunflower Yellow) avec marge -->
+          <div
+            style="left: 66%; top: 44%; width: 22%; height: 32%;"
+            class="absolute rounded-md border-2 border-emerald-400 bg-emerald-400/10 shadow-lg"
+          >
+            <span class="-top-5 left-0 absolute px-1.5 py-0.5 rounded bg-emerald-400 text-slate-950 text-[10px] font-bold whitespace-nowrap">
+              2. COULEUR &amp; NOM
+            </span>
           </div>
         </div>
       </div>
 
-      <div class="flex justify-end gap-2">
-        <button id="btnCancelWebcam" type="button" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm">Annuler</button>
-        <button id="btnSnapWebcam" type="button" class="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm">Capturer et lire les 3 zones</button>
+      <div class="flex items-center justify-between gap-2 text-xs text-slate-400">
+        <span>Astuce : garde l'étiquette à l'horizontale, code-barres entre les deux cadres.</span>
+        <div class="flex gap-2">
+          <button id="btnCancelWebcam" type="button" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm text-white">Annuler</button>
+          <button id="btnSnapWebcam" type="button" class="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm">Prendre la photo et lire</button>
+        </div>
       </div>
     </div>
   </div>
@@ -180,8 +196,9 @@
     const STORAGE_KEY = "spoolvault_3d_items_v2";
     const LEARNED_COLORS_KEY = "spoolvault_3d_learned_colors_v1";
 
-    // Cadre de visée global dans l'image
-    const FRAME_BOX = { x: 0.06, y: 0.22, w: 0.88, h: 0.56 };
+    // 2 zones avec marge (fractions de largeur/hauteur de l'image)
+    const ZONE_CODE = { x: 0.49, y: 0.53, w: 0.14, h: 0.15 };
+    const ZONE_COLOR = { x: 0.66, y: 0.44, w: 0.22, h: 0.32 };
 
     const DEFAULT_COLOR_CODE_MAP = {
       "10100": { name: "Jade White", hex: "#FFFFFF", material: "PLA" },
@@ -203,7 +220,6 @@
     let items = [];
     let editingId = null;
     let activeStream = null;
-    let webcamRotationDeg = 0;
     let lastSampledHex = "#FEC600";
 
     const $ = (id) => document.getElementById(id);
@@ -389,141 +405,75 @@
       }).join("");
     }
 
-    // Fait pivoter une image (0, 90, 180, 270°) et optionnellement recadre dans le cadre
-    function rotateAndCropCanvas(source, deg = 0, useFrameBox = true) {
+    function cropRectFromSource(source, rect, scale = 2.4, grayscaleContrast = true) {
       const sw0 = source.videoWidth || source.naturalWidth || source.width || 1280;
       const sh0 = source.videoHeight || source.naturalHeight || source.height || 720;
 
-      const rotCanvas = document.createElement("canvas");
-      const normDeg = ((deg % 360) + 360) % 360;
-      if (normDeg === 90 || normDeg === 270) {
-        rotCanvas.width = sh0;
-        rotCanvas.height = sw0;
-      } else {
-        rotCanvas.width = sw0;
-        rotCanvas.height = sh0;
-      }
+      const sx = Math.max(0, Math.round(sw0 * rect.x));
+      const sy = Math.max(0, Math.round(sh0 * rect.y));
+      const sw = Math.max(1, Math.min(sw0 - sx, Math.round(sw0 * rect.w)));
+      const sh = Math.max(1, Math.min(sh0 - sy, Math.round(sh0 * rect.h)));
 
-      const rctx = rotCanvas.getContext("2d");
-      rctx.translate(rotCanvas.width / 2, rotCanvas.height / 2);
-      rctx.rotate((normDeg * Math.PI) / 180);
-      rctx.drawImage(source, -sw0 / 2, -sh0 / 2, sw0, sh0);
-
-      if (!useFrameBox) return rotCanvas;
-
-      const sx = Math.round(rotCanvas.width * FRAME_BOX.x);
-      const sy = Math.round(rotCanvas.height * FRAME_BOX.y);
-      const sw = Math.max(1, Math.round(rotCanvas.width * FRAME_BOX.w));
-      const sh = Math.max(1, Math.round(rotCanvas.height * FRAME_BOX.h));
-
-      const cropCanvas = document.createElement("canvas");
-      cropCanvas.width = sw;
-      cropCanvas.height = sh;
-      cropCanvas.getContext("2d").drawImage(rotCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
-      return cropCanvas;
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(sw * scale));
+      c.height = Math.max(1, Math.round(sh * scale));
+      const ctx = c.getContext("2d");
+      if (grayscaleContrast) ctx.filter = "grayscale(1) contrast(1.45)";
+      ctx.drawImage(source, sx, sy, sw, sh, 0, 0, c.width, c.height);
+      ctx.filter = "none";
+      return c;
     }
 
-    // Découpe un canvas en 3 zones horizontales : [0: Type, 1: Code, 2: Couleur]
-    function splitThreeZones(frameCanvas) {
-      const w = frameCanvas.width;
-      const h = frameCanvas.height;
-      const zw = Math.max(1, Math.floor(w / 3));
-
-      const makeZone = (idx, scale = 2.0) => {
-        const c = document.createElement("canvas");
-        c.width = Math.max(1, Math.round(zw * scale));
-        c.height = Math.max(1, Math.round(h * scale));
-        const ctx = c.getContext("2d");
-        ctx.filter = "contrast(1.35) grayscale(1)";
-        ctx.drawImage(frameCanvas, idx * zw, 0, zw, h, 0, 0, c.width, c.height);
-        ctx.filter = "none";
-        return c;
-      };
-
-      const colorRawCanvas = document.createElement("canvas");
-      colorRawCanvas.width = zw;
-      colorRawCanvas.height = h;
-      colorRawCanvas.getContext("2d").drawImage(frameCanvas, 2 * zw, 0, zw, h, 0, 0, zw, h);
-
-      return {
-        typeCanvas: makeZone(0, 2.0),
-        codeCanvas: makeZone(1, 2.2),
-        colorTextCanvas: makeZone(2, 2.0),
-        colorRawCanvas
-      };
-    }
-
-    function extractColorFromZone(colorRawCanvas) {
+    function extractPastilleHex(colorRawCanvas) {
       const w = colorRawCanvas.width;
       const h = colorRawCanvas.height;
       const data = colorRawCanvas.getContext("2d").getImageData(0, 0, w, h).data;
 
-      let satSumR = 0, satSumG = 0, satSumB = 0, satWeight = 0;
-      let fallbackR = 0, fallbackG = 0, fallbackB = 0, fallbackCount = 0;
+      // La pastille se trouve dans la moitié supérieure de la zone couleur
+      let satR = 0, satG = 0, satB = 0, satW = 0;
+      let anyR = 0, anyG = 0, anyB = 0, anyC = 0;
 
-      for (let y = Math.round(h * 0.15); y < Math.round(h * 0.85); y += 2) {
+      for (let y = Math.round(h * 0.08); y < Math.round(h * 0.62); y += 2) {
         for (let x = Math.round(w * 0.15); x < Math.round(w * 0.85); x += 2) {
           const i = (y * w + x) * 4;
           const r = data[i], g = data[i + 1], b = data[i + 2];
-          fallbackR += r;
-          fallbackG += g;
-          fallbackB += b;
-          fallbackCount++;
-
+          anyR += r; anyG += g; anyB += b; anyC++;
           const sat = Math.max(r, g, b) - Math.min(r, g, b);
-          if (sat > 35) {
-            satSumR += r * sat;
-            satSumG += g * sat;
-            satSumB += b * sat;
-            satWeight += sat;
+          if (sat > 30) {
+            satR += r * sat;
+            satG += g * sat;
+            satB += b * sat;
+            satW += sat;
           }
         }
       }
 
       const toHex = (n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, "0").toUpperCase();
-      if (satWeight > 0) return `#${toHex(satSumR / satWeight)}${toHex(satSumG / satWeight)}${toHex(satSumB / satWeight)}`;
-      if (fallbackCount > 0) return `#${toHex(fallbackR / fallbackCount)}${toHex(fallbackG / fallbackCount)}${toHex(fallbackB / fallbackCount)}`;
+      if (satW > 0) return `#${toHex(satR / satW)}${toHex(satG / satW)}${toHex(satB / satW)}`;
+      if (anyC > 0) return `#${toHex(anyR / anyC)}${toHex(anyG / anyC)}${toHex(anyB / anyC)}`;
       return "#FEC600";
     }
 
-    function parseFromZones({ typeText, codeText, colorText }, sampledHex) {
-      const combined = `${typeText} ${codeText} ${colorText}`;
-      const upperAll = combined.toUpperCase();
+    function parseTwoZones({ codeText, colorText }, chosenMaterial, sampledHex) {
+      const codeDigits = (codeText || "").match(/\b\d{4,6}\b/g) || [];
+      const anyAlnum = (codeText || "").match(/\b[A-Z0-9]{3,8}\b/gi) || [];
 
-      let brand = "Bambu Lab";
-      if (/PRUSA|PRUSAMENT/i.test(combined)) brand = "Prusament";
-      else if (/POLYMAKER|POLYLITE|POLYFLEX/i.test(combined)) brand = "Polymaker";
-      else if (/ESUN/i.test(combined)) brand = "eSUN";
-      else if (/SUNLU/i.test(combined)) brand = "SUNLU";
-      else if (/CREALITY/i.test(combined)) brand = "Creality";
-
-      let detectedMaterial = "";
-      for (const m of ["PETG", "ASA", "ABS", "TPU", "PLA"]) {
-        if (new RegExp(`\\b${m}[A-Z0-9+-]*\\b|\\b${m}\\b`).test(upperAll)) {
-          detectedMaterial = m;
+      let code = "";
+      for (const d of codeDigits) {
+        if (COLOR_CODE_MAP[d]) {
+          code = d;
           break;
         }
       }
-
-      const codeCandidates = (codeText + " " + combined).match(/\b(\d{5}|[A-Z]{1,3}[-_]?\d{2,5})\b/gi) || [];
-      const cleaned = codeCandidates.map((c) => String(c).trim().toUpperCase());
-      const knownMatch = cleaned.find((c) => COLOR_CODE_MAP[c]);
-      const fiveDigits = cleaned.find((c) => /^\d{5}$/.test(c) && !/^(1000|2000)$/.test(c));
-      const code = knownMatch || fiveDigits || cleaned[0] || "";
+      if (!code && codeDigits.length) code = codeDigits[0];
+      if (!code && anyAlnum.length) code = anyAlnum[0].toUpperCase();
 
       const mapped = code ? COLOR_CODE_MAP[code] || null : null;
-      const material = detectedMaterial || mapped?.material || "PLA";
-
-      let grams = 1000;
-      const kgMatch = combined.match(/(\d+(?:[.,]\d+)?)\s*kg\b/i);
-      const gMatch = combined.match(/\b(\d{2,4})\s*g\b/i);
-      if (kgMatch) grams = Math.round(parseFloat(kgMatch[1].replace(",", ".")) * 1000);
-      else if (gMatch) grams = parseInt(gMatch[1], 10);
 
       let colorName = mapped ? mapped.name : "";
       let hex = mapped ? normHex(mapped.hex) : sampledHex;
 
-      if (!colorName) {
+      if (!colorName && colorText) {
         const knownColors = [
           { re: /SUNFLOWER\s*YELLOW/i, name: "Sunflower Yellow", hex: "#FEC600" },
           { re: /JADE\s*WHITE/i, name: "Jade White", hex: "#FFFFFF" },
@@ -541,64 +491,71 @@
           { re: /GREEN|VERT/i, name: "Green", hex: "#00AE42" },
           { re: /ORANGE/i, name: "Orange", hex: "#FF6A13" }
         ];
-        const colorSearchSource = colorText || combined;
         for (const c of knownColors) {
-          if (c.re.test(colorSearchSource)) {
+          if (c.re.test(colorText)) {
             colorName = c.name;
-            hex = c.hex;
+            if (!mapped) hex = c.hex;
             break;
           }
         }
       }
 
       if (!colorName && colorText) {
-        const cleanLines = colorText
+        const lines = colorText
           .replace(/[^\x20-\x7E\u00C0-\u00FF\n]/g, " ")
           .split(/\r?\n/)
           .map((l) => l.trim())
           .filter((l) => l.length >= 3);
-        if (cleanLines.length) colorName = cleanLines[0].slice(0, 32);
+        if (lines.length) colorName = lines[lines.length - 1].slice(0, 32);
       }
 
-      return { brand, material, colorName, code, hex, spools: 1, grams };
+      return {
+        brand: "Bambu Lab",
+        material: chosenMaterial || mapped?.material || "PLA",
+        colorName,
+        code,
+        hex,
+        spools: 1,
+        grams: 1000
+      };
     }
 
-    async function runOcrOnFrameCanvas(frameCanvas) {
-      const zones = splitThreeZones(frameCanvas);
-      const sampledHex = extractColorFromZone(zones.colorRawCanvas);
+    async function processTwoZonesFromSource(source, chosenMaterial) {
+      const codeCanvas = cropRectFromSource(source, ZONE_CODE, 2.5, true);
+      const colorTextCanvas = cropRectFromSource(source, ZONE_COLOR, 2.2, true);
+      const colorRawCanvas = cropRectFromSource(source, ZONE_COLOR, 1.0, false);
+      const sampledHex = extractPastilleHex(colorRawCanvas);
 
       if (typeof Tesseract === "undefined") {
         showStatus("Module OCR indisponible : teinte extraite, vérifiez les champs.", "warn");
-        openModal({ colorName: "", code: "", hex: sampledHex, spools: 1, grams: 1000 }, null, "", sampledHex);
+        openModal({ brand: "Bambu Lab", material: chosenMaterial, colorName: "", code: "", hex: sampledHex, spools: 1, grams: 1000 }, null, "", sampledHex);
         return;
       }
 
-      showStatus("Lecture des 3 zones (Type, Code, Couleur) en cours...", "info");
+      showStatus(`Lecture des 2 zones (${chosenMaterial}) en cours...`, "info");
       const worker = await Tesseract.createWorker("eng");
       try {
         await worker.setParameters({ tessedit_pageseg_mode: Tesseract.PSM.SINGLE_BLOCK });
-        const [rType, rCode, rColor] = await Promise.all([
-          worker.recognize(zones.typeCanvas),
-          worker.recognize(zones.codeCanvas),
-          worker.recognize(zones.colorTextCanvas)
+        const [rCode, rColor] = await Promise.all([
+          worker.recognize(codeCanvas),
+          worker.recognize(colorTextCanvas)
         ]);
 
-        const typeText = (rType?.data?.text || "").trim();
         const codeText = (rCode?.data?.text || "").trim();
         const colorText = (rColor?.data?.text || "").trim();
 
-        const parsed = parseFromZones({ typeText, codeText, colorText }, sampledHex);
+        const parsed = parseTwoZones({ codeText, colorText }, chosenMaterial, sampledHex);
         const report = [
-          `Zone 1 (Type) : ${typeText || "—"}`,
-          `Zone 2 (Code) : ${codeText || "—"}`,
-          `Zone 3 (Couleur) : ${colorText || "—"}`
+          `Type choisi : ${chosenMaterial}`,
+          `Zone 1 (Code) : ${codeText || "—"}`,
+          `Zone 2 (Couleur) : ${colorText || "—"}`
         ].join("\n");
 
         showStatus("Lecture terminée : vérifiez les champs puis cliquez sur Enregistrer en stock.", "success");
         openModal(parsed, null, report, sampledHex);
       } catch (err) {
         showStatus(`Lecture OCR partielle (${err.message}) : vérifiez les champs.`, "warn");
-        openModal({ colorName: "", code: "", hex: sampledHex, spools: 1, grams: 1000 }, null, "", sampledHex);
+        openModal({ brand: "Bambu Lab", material: chosenMaterial, colorName: "", code: "", hex: sampledHex, spools: 1, grams: 1000 }, null, "", sampledHex);
       } finally {
         await worker.terminate();
       }
@@ -609,8 +566,6 @@
         activeStream.getTracks().forEach((t) => t.stop());
         activeStream = null;
       }
-      webcamRotationDeg = 0;
-      $("webcamVideo").style.transform = "";
       $("webcamModal").classList.add("hidden");
     }
 
@@ -664,9 +619,8 @@
         reader.onload = async () => {
           const img = new Image();
           img.onload = async () => {
-            // Essaie l'orientation telle quelle puis pivotée à 90° si aucun code connu n'est trouvé
-            const c0 = rotateAndCropCanvas(img, 0, false);
-            await runOcrOnFrameCanvas(c0);
+            const chosenMat = $("materialFilter").value !== "ALL" ? $("materialFilter").value : "PLA";
+            await processTwoZonesFromSource(img, chosenMat);
           };
           img.src = String(reader.result);
         };
@@ -679,30 +633,26 @@
           return;
         }
         try {
+          if ($("materialFilter").value !== "ALL") {
+            $("webcamMaterialSelect").value = $("materialFilter").value;
+          }
           activeStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
-          webcamRotationDeg = 0;
-          $("webcamVideo").style.transform = "";
           $("webcamVideo").srcObject = activeStream;
           $("webcamModal").classList.remove("hidden");
+          $("webcamMaterialSelect").focus();
         } catch (err) {
           showStatus("Accès webcam refusé ou indisponible (" + err.message + ").", "warn");
         }
-      });
-
-      $("btnRotateWebcam").addEventListener("click", () => {
-        webcamRotationDeg = (webcamRotationDeg + 90) % 360;
-        $("webcamVideo").style.transform = `rotate(${webcamRotationDeg}deg)`;
       });
 
       $("btnCloseWebcam").addEventListener("click", stopWebcam);
       $("btnCancelWebcam").addEventListener("click", stopWebcam);
 
       $("btnSnapWebcam").addEventListener("click", async () => {
+        const chosenMat = $("webcamMaterialSelect").value || "PLA";
         const v = $("webcamVideo");
-        const deg = webcamRotationDeg;
-        const frameCanvas = rotateAndCropCanvas(v, deg, true);
         stopWebcam();
-        await runOcrOnFrameCanvas(frameCanvas);
+        await processTwoZonesFromSource(v, chosenMat);
       });
 
       $("spoolForm").addEventListener("submit", (e) => {
