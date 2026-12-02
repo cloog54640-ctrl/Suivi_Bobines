@@ -130,18 +130,18 @@
     </div>
   </div>
 
-  <!-- Modale Webcam : choix du matériau + 2 cadres (Code & Nom/Pastille avec marge) -->
+  <!-- Modale Webcam : choix matériau + zoom + placement au clic -->
   <div id="webcamModal" class="fixed inset-0 z-50 hidden bg-black/85 flex items-center justify-center p-4">
     <div class="w-full max-w-3xl rounded-2xl bg-slate-900 border border-slate-700 p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-base font-bold">Capture étiquette — 2 zones</h2>
-          <p class="text-xs text-slate-400">Choisis le type de filament puis aligne le code et la pastille/nom dans les cadres.</p>
+          <h2 class="text-base font-bold">Capture étiquette — Zoom &amp; Placement au clic</h2>
+          <p id="placementHint" class="text-xs text-amber-300">Clique sur l'image pour placer 1. CODE, puis clique pour placer 2. COULEUR &amp; NOM.</p>
         </div>
 
         <div class="flex items-center gap-2">
-          <label for="webcamMaterialSelect" class="text-xs font-semibold text-amber-300">Type de filament :</label>
-          <select id="webcamMaterialSelect" class="rounded-lg bg-slate-800 border border-amber-400/70 px-3 py-1.5 text-xs font-semibold text-white">
+          <label for="webcamMaterialSelect" class="text-xs font-semibold text-amber-300">Type :</label>
+          <select id="webcamMaterialSelect" class="rounded-lg bg-slate-800 border border-amber-400/70 px-2.5 py-1.5 text-xs font-semibold text-white">
             <option value="PLA">PLA</option>
             <option value="PETG">PETG</option>
             <option value="ABS">ABS</option>
@@ -152,25 +152,49 @@
         </div>
       </div>
 
-      <div class="relative rounded-xl overflow-hidden bg-black aspect-video flex items-center justify-center">
-        <video id="webcamVideo" autoplay playsinline class="w-full h-full object-cover"></video>
+      <!-- Barre de sélection du cadre actif + zoom -->
+      <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-800/80 border border-slate-700 px-3 py-2 text-xs">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-slate-400 mr-1">Prochain clic :</span>
+          <button id="btnTargetCode" type="button" class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-bold">
+            1. Code (clic)
+          </button>
+          <button id="btnTargetColor" type="button" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-emerald-300 font-semibold">
+            2. Nom &amp; Pastille (clic)
+          </button>
+          <button id="btnResetTargets" type="button" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200">
+            Réinitialiser
+          </button>
+        </div>
 
-        <!-- Calque des 2 zones (positions normalisées en % de l'image) -->
-        <div class="pointer-events-none absolute inset-0 bg-slate-950/45">
-          <!-- Zone 1 : Code couleur (ex. 10402) avec marge -->
+        <div class="flex items-center gap-2">
+          <label for="zoomRange" class="text-slate-300 font-medium">Zoom :</label>
+          <input id="zoomRange" type="range" min="1" max="2.5" step="0.1" value="1.5" class="w-24 accent-sky-400 cursor-pointer" />
+          <span id="zoomLabel" class="font-mono text-sky-300 w-9 text-right">1.5x</span>
+        </div>
+      </div>
+
+      <!-- Zone vidéo interactive (cliquable pour placer les cadres) -->
+      <div
+        id="videoStage"
+        class="relative rounded-xl overflow-hidden bg-black aspect-video flex items-center justify-center cursor-crosshair select-none"
+      >
+        <video id="webcamVideo" autoplay playsinline class="w-full h-full object-cover transition-transform duration-150"></video>
+
+        <!-- Calque des 2 cadres positionnables -->
+        <div class="pointer-events-none absolute inset-0">
           <div
-            style="left: 49%; top: 53%; width: 14%; height: 15%;"
-            class="absolute rounded-md border-2 border-amber-400 bg-amber-400/10 shadow-lg"
+            id="boxCodeVisual"
+            class="absolute -translate-x-1/2 -translate-y-1/2 rounded-md border-2 border-amber-400 bg-amber-400/15 shadow-lg transition-all duration-75"
           >
-            <span class=" -top-5 left-0 absolute px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 text-[10px] font-bold whitespace-nowrap">
-              1. CODE (10402)
+            <span class="-top-5 left-0 absolute px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 text-[10px] font-bold whitespace-nowrap">
+              1. CODE
             </span>
           </div>
 
-          <!-- Zone 2 : Pastille + Nom couleur (ex. Sunflower Yellow) avec marge -->
           <div
-            style="left: 66%; top: 44%; width: 22%; height: 32%;"
-            class="absolute rounded-md border-2 border-emerald-400 bg-emerald-400/10 shadow-lg"
+            id="boxColorVisual"
+            class="absolute -translate-x-1/2 -translate-y-1/2 rounded-md border-2 border-emerald-400 bg-emerald-400/15 shadow-lg transition-all duration-75"
           >
             <span class="-top-5 left-0 absolute px-1.5 py-0.5 rounded bg-emerald-400 text-slate-950 text-[10px] font-bold whitespace-nowrap">
               2. COULEUR &amp; NOM
@@ -180,7 +204,7 @@
       </div>
 
       <div class="flex items-center justify-between gap-2 text-xs text-slate-400">
-        <span>Astuce : garde l'étiquette à l'horizontale, code-barres entre les deux cadres.</span>
+        <span>Clique sur le numéro, puis clique sur la pastille/nom, puis capture.</span>
         <div class="flex gap-2">
           <button id="btnCancelWebcam" type="button" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm text-white">Annuler</button>
           <button id="btnSnapWebcam" type="button" class="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm">Prendre la photo et lire</button>
@@ -196,9 +220,14 @@
     const STORAGE_KEY = "spoolvault_3d_items_v2";
     const LEARNED_COLORS_KEY = "spoolvault_3d_learned_colors_v1";
 
-    // 2 zones avec marge (fractions de largeur/hauteur de l'image)
-    const ZONE_CODE = { x: 0.49, y: 0.53, w: 0.14, h: 0.15 };
-    const ZONE_COLOR = { x: 0.66, y: 0.44, w: 0.22, h: 0.32 };
+    // Centres (cx, cy) et dimensions (w, h) avec marge en fraction de la vue affichée (0..1)
+    const DEFAULT_CODE_BOX = { cx: 0.56, cy: 0.60, w: 0.15, h: 0.16 };
+    const DEFAULT_COLOR_BOX = { cx: 0.77, cy: 0.60, w: 0.24, h: 0.34 };
+
+    let codeBox = { ...DEFAULT_CODE_BOX };
+    let colorBox = { ...DEFAULT_COLOR_BOX };
+    let nextClickTarget = "code"; // "code" puis "color"
+    let currentZoom = 1.5;
 
     const DEFAULT_COLOR_CODE_MAP = {
       "10100": { name: "Jade White", hex: "#FFFFFF", material: "PLA" },
@@ -227,6 +256,37 @@
     function normHex(v) {
       const s = (v || "").trim();
       return /^#[0-9A-Fa-f]{6}$/.test(s) ? s.toUpperCase() : "#FEC600";
+    }
+
+    function updateBoxVisuals() {
+      const cEl = $("boxCodeVisual");
+      cEl.style.left = `${(codeBox.cx * 100).toFixed(1)}%`;
+      cEl.style.top = `${(codeBox.cy * 100).toFixed(1)}%`;
+      cEl.style.width = `${(codeBox.w * 100).toFixed(1)}%`;
+      cEl.style.height = `${(codeBox.h * 100).toFixed(1)}%`;
+
+      const nEl = $("boxColorVisual");
+      nEl.style.left = `${(colorBox.cx * 100).toFixed(1)}%`;
+      nEl.style.top = `${(colorBox.cy * 100).toFixed(1)}%`;
+      nEl.style.width = `${(colorBox.w * 100).toFixed(1)}%`;
+      nEl.style.height = `${(colorBox.h * 100).toFixed(1)}%`;
+
+      const tCode = $("btnTargetCode");
+      const tColor = $("btnTargetColor");
+      if (nextClickTarget === "code") {
+        tCode.className = "px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-bold";
+        tColor.className = "px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-emerald-300 font-semibold";
+        $("placementHint").textContent = "Prochain clic : place le cadre 1. CODE (ex. 10402).";
+      } else {
+        tCode.className = "px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-amber-300 font-semibold";
+        tColor.className = "px-2.5 py-1 rounded-lg bg-emerald-400 text-slate-950 font-bold";
+        $("placementHint").textContent = "Prochain clic : place le cadre 2. COULEUR & NOM (pastille + texte).";
+      }
+    }
+
+    function applyZoomVisual() {
+      $("webcamVideo").style.transform = `scale(${currentZoom})`;
+      $("zoomLabel").textContent = `${currentZoom.toFixed(1)}x`;
     }
 
     function loadLearnedColors() {
@@ -405,21 +465,40 @@
       }).join("");
     }
 
-    function cropRectFromSource(source, rect, scale = 2.4, grayscaleContrast = true) {
+    // Construit un canvas zoomé correspondant exactement au rendu visuel du stage
+    function buildZoomedSourceCanvas(source, zoom = 1) {
       const sw0 = source.videoWidth || source.naturalWidth || source.width || 1280;
       const sh0 = source.videoHeight || source.naturalHeight || source.height || 720;
 
-      const sx = Math.max(0, Math.round(sw0 * rect.x));
-      const sy = Math.max(0, Math.round(sh0 * rect.y));
-      const sw = Math.max(1, Math.min(sw0 - sx, Math.round(sw0 * rect.w)));
-      const sh = Math.max(1, Math.min(sh0 - sy, Math.round(sh0 * rect.h)));
+      const z = Math.max(1, Number(zoom) || 1);
+      const cropW = sw0 / z;
+      const cropH = sh0 / z;
+      const sx = (sw0 - cropW) / 2;
+      const sy = (sh0 - cropH) / 2;
+
+      const out = document.createElement("canvas");
+      out.width = sw0;
+      out.height = sh0;
+      out.getContext("2d").drawImage(source, sx, sy, cropW, cropH, 0, 0, sw0, sh0);
+      return out;
+    }
+
+    // Découpe un rectangle centré (cx, cy, w, h) avec marge et agrandissement pour l'OCR
+    function cropCenteredBox(zoomedCanvas, box, scale = 2.6, grayscaleContrast = true) {
+      const w = zoomedCanvas.width;
+      const h = zoomedCanvas.height;
+
+      const bw = Math.max(1, Math.round(w * box.w));
+      const bh = Math.max(1, Math.round(h * box.h));
+      const sx = Math.max(0, Math.min(w - bw, Math.round(w * box.cx - bw / 2)));
+      const sy = Math.max(0, Math.min(h - bh, Math.round(h * box.cy - bh / 2)));
 
       const c = document.createElement("canvas");
-      c.width = Math.max(1, Math.round(sw * scale));
-      c.height = Math.max(1, Math.round(sh * scale));
+      c.width = Math.max(1, Math.round(bw * scale));
+      c.height = Math.max(1, Math.round(bh * scale));
       const ctx = c.getContext("2d");
       if (grayscaleContrast) ctx.filter = "grayscale(1) contrast(1.45)";
-      ctx.drawImage(source, sx, sy, sw, sh, 0, 0, c.width, c.height);
+      ctx.drawImage(zoomedCanvas, sx, sy, bw, bh, 0, 0, c.width, c.height);
       ctx.filter = "none";
       return c;
     }
@@ -429,11 +508,10 @@
       const h = colorRawCanvas.height;
       const data = colorRawCanvas.getContext("2d").getImageData(0, 0, w, h).data;
 
-      // La pastille se trouve dans la moitié supérieure de la zone couleur
       let satR = 0, satG = 0, satB = 0, satW = 0;
       let anyR = 0, anyG = 0, anyB = 0, anyC = 0;
 
-      for (let y = Math.round(h * 0.08); y < Math.round(h * 0.62); y += 2) {
+      for (let y = Math.round(h * 0.08); y < Math.round(h * 0.65); y += 2) {
         for (let x = Math.round(w * 0.15); x < Math.round(w * 0.85); x += 2) {
           const i = (y * w + x) * 4;
           const r = data[i], g = data[i + 1], b = data[i + 2];
@@ -520,10 +598,11 @@
       };
     }
 
-    async function processTwoZonesFromSource(source, chosenMaterial) {
-      const codeCanvas = cropRectFromSource(source, ZONE_CODE, 2.5, true);
-      const colorTextCanvas = cropRectFromSource(source, ZONE_COLOR, 2.2, true);
-      const colorRawCanvas = cropRectFromSource(source, ZONE_COLOR, 1.0, false);
+    async function processTwoZonesFromSource(source, chosenMaterial, zoom = 1) {
+      const zoomedCanvas = buildZoomedSourceCanvas(source, zoom);
+      const codeCanvas = cropCenteredBox(zoomedCanvas, codeBox, 2.6, true);
+      const colorTextCanvas = cropCenteredBox(zoomedCanvas, colorBox, 2.3, true);
+      const colorRawCanvas = cropCenteredBox(zoomedCanvas, colorBox, 1.0, false);
       const sampledHex = extractPastilleHex(colorRawCanvas);
 
       if (typeof Tesseract === "undefined") {
@@ -532,7 +611,7 @@
         return;
       }
 
-      showStatus(`Lecture des 2 zones (${chosenMaterial}) en cours...`, "info");
+      showStatus(`Lecture des 2 zones (${chosenMaterial}, zoom ${zoom.toFixed(1)}x) en cours...`, "info");
       const worker = await Tesseract.createWorker("eng");
       try {
         await worker.setParameters({ tessedit_pageseg_mode: Tesseract.PSM.SINGLE_BLOCK });
@@ -546,7 +625,7 @@
 
         const parsed = parseTwoZones({ codeText, colorText }, chosenMaterial, sampledHex);
         const report = [
-          `Type choisi : ${chosenMaterial}`,
+          `Type choisi : ${chosenMaterial} (Zoom ${zoom.toFixed(1)}x)`,
           `Zone 1 (Code) : ${codeText || "—"}`,
           `Zone 2 (Couleur) : ${colorText || "—"}`
         ].join("\n");
@@ -573,6 +652,8 @@
       await loadColorCodeMap();
       loadItems();
       render();
+      updateBoxVisuals();
+      applyZoomVisual();
 
       $("fColorPicker").addEventListener("input", () => { $("fHex").value = $("fColorPicker").value.toUpperCase(); });
       $("fHex").addEventListener("input", () => {
@@ -620,7 +701,7 @@
           const img = new Image();
           img.onload = async () => {
             const chosenMat = $("materialFilter").value !== "ALL" ? $("materialFilter").value : "PLA";
-            await processTwoZonesFromSource(img, chosenMat);
+            await processTwoZonesFromSource(img, chosenMat, 1);
           };
           img.src = String(reader.result);
         };
@@ -636,6 +717,9 @@
           if ($("materialFilter").value !== "ALL") {
             $("webcamMaterialSelect").value = $("materialFilter").value;
           }
+          nextClickTarget = "code";
+          updateBoxVisuals();
+          applyZoomVisual();
           activeStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
           $("webcamVideo").srcObject = activeStream;
           $("webcamModal").classList.remove("hidden");
@@ -645,14 +729,56 @@
         }
       });
 
+      $("btnTargetCode").addEventListener("click", () => {
+        nextClickTarget = "code";
+        updateBoxVisuals();
+      });
+
+      $("btnTargetColor").addEventListener("click", () => {
+        nextClickTarget = "color";
+        updateBoxVisuals();
+      });
+
+      $("btnResetTargets").addEventListener("click", () => {
+        codeBox = { ...DEFAULT_CODE_BOX };
+        colorBox = { ...DEFAULT_COLOR_BOX };
+        nextClickTarget = "code";
+        updateBoxVisuals();
+      });
+
+      $("zoomRange").addEventListener("input", (e) => {
+        currentZoom = parseFloat(e.target.value) || 1;
+        applyZoomVisual();
+      });
+
+      // Clic sur la vidéo pour positionner le cadre actif (avec marge préservée)
+      $("videoStage").addEventListener("click", (e) => {
+        const rect = $("videoStage").getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const nx = Math.max(0.08, Math.min(0.92, (e.clientX - rect.left) / rect.width));
+        const ny = Math.max(0.12, Math.min(0.88, (e.clientY - rect.top) / rect.height));
+
+        if (nextClickTarget === "code") {
+          codeBox.cx = nx;
+          codeBox.cy = ny;
+          nextClickTarget = "color";
+        } else {
+          colorBox.cx = nx;
+          colorBox.cy = ny;
+          nextClickTarget = "code";
+        }
+        updateBoxVisuals();
+      });
+
       $("btnCloseWebcam").addEventListener("click", stopWebcam);
       $("btnCancelWebcam").addEventListener("click", stopWebcam);
 
       $("btnSnapWebcam").addEventListener("click", async () => {
         const chosenMat = $("webcamMaterialSelect").value || "PLA";
+        const zoom = currentZoom;
         const v = $("webcamVideo");
         stopWebcam();
-        await processTwoZonesFromSource(v, chosenMat);
+        await processTwoZonesFromSource(v, chosenMat, zoom);
       });
 
       $("spoolForm").addEventListener("submit", (e) => {
