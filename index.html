@@ -509,4 +509,91 @@
         const compressed = await compressDataUrl(String(reader.result));
         setPhotoPreview(compressed);
       };
-      reader.readAsDataURL
+      reader.readAsDataURL(file);
+    });
+
+    function stopWebcam() {
+      if (activeStream) {
+        activeStream.getTracks().forEach((t) => t.stop());
+        activeStream = null;
+      }
+      el.webcamModal.classList.add("hidden");
+    }
+
+    document.getElementById("btnFormWebcam").addEventListener("click", async () => {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        showStatus("Webcam non disponible : utilisez Fichier / Photo.", "warn");
+        return;
+      }
+      try {
+        activeStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+        el.webcamVideo.srcObject = activeStream;
+        el.webcamModal.classList.remove("hidden");
+      } catch (err) {
+        showStatus("Accès webcam refusé ou indisponible (" + err.message + ").", "warn");
+      }
+    });
+
+    document.getElementById("btnCloseWebcam").addEventListener("click", stopWebcam);
+    document.getElementById("btnCancelWebcam").addEventListener("click", stopWebcam);
+    document.getElementById("btnSnapWebcam").addEventListener("click", async () => {
+      const video = el.webcamVideo;
+      const canvas = document.createElement("canvas");
+      canvas.width = video.videoWidth || 1280;
+      canvas.height = video.videoHeight || 720;
+      canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+      const compressed = await compressDataUrl(canvas.toDataURL("image/jpeg", 0.85));
+      stopWebcam();
+      setPhotoPreview(compressed);
+    });
+
+    el.btnClearPhoto.addEventListener("click", () => setPhotoPreview(""));
+    document.getElementById("btnCloseViewer").addEventListener("click", () => el.viewerModal.classList.add("hidden"));
+
+    document.getElementById("btnOpenManual").addEventListener("click", () => openModal(null, null));
+    document.getElementById("btnCloseModal").addEventListener("click", closeModal);
+    document.getElementById("btnCancelModal").addEventListener("click", closeModal);
+    el.searchInput.addEventListener("input", render);
+    el.materialFilter.addEventListener("change", render);
+
+    document.getElementById("btnExportJson").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(items, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "spoolvault_3d_stock.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showStatus("Sauvegarde JSON exportée.", "success");
+    });
+
+    document.getElementById("btnImportJson").addEventListener("click", () => {
+      el.jsonInput.value = "";
+      el.jsonInput.click();
+    });
+
+    el.jsonInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (!Array.isArray(parsed)) throw new Error("Format invalide");
+          items = parsed;
+          saveItems();
+          render();
+          showStatus("Stock JSON importé avec succès.", "success");
+        } catch (err) {
+          showStatus("Import JSON impossible : " + err.message, "warn");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    renderPresets();
+    loadItems();
+    render();
+  </script>
+</body>
+</html>
