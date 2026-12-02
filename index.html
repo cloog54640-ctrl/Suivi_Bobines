@@ -130,12 +130,12 @@
     </div>
   </div>
 
-  <!-- Modale Webcam : choix matériau + zoom + placement au clic -->
+  <!-- Modale Webcam : choix matériau + zoom fixe 3x + placement au clic -->
   <div id="webcamModal" class="fixed inset-0 z-50 hidden bg-black/85 flex items-center justify-center p-4">
     <div class="w-full max-w-3xl rounded-2xl bg-slate-900 border border-slate-700 p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-base font-bold">Capture étiquette — Zoom &amp; Placement au clic</h2>
+          <h2 class="text-base font-bold">Capture étiquette (Zoom 3x)</h2>
           <p id="placementHint" class="text-xs text-amber-300">Clique sur l'image pour placer 1. CODE, puis clique pour placer 2. COULEUR &amp; NOM.</p>
         </div>
 
@@ -152,7 +152,7 @@
         </div>
       </div>
 
-      <!-- Barre de sélection du cadre actif + zoom -->
+      <!-- Barre de sélection du cadre actif -->
       <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-800/80 border border-slate-700 px-3 py-2 text-xs">
         <div class="flex flex-wrap items-center gap-1.5">
           <span class="text-slate-400 mr-1">Prochain clic :</span>
@@ -166,39 +166,44 @@
             Réinitialiser
           </button>
         </div>
-
-        <div class="flex items-center gap-2">
-          <label for="zoomRange" class="text-slate-300 font-medium">Zoom :</label>
-          <input id="zoomRange" type="range" min="1" max="2.5" step="0.1" value="1.5" class="w-24 accent-sky-400 cursor-pointer" />
-          <span id="zoomLabel" class="font-mono text-sky-300 w-9 text-right">1.5x</span>
-        </div>
+        <span class="font-mono text-sky-300 font-semibold">Zoom fixe : 3.0x</span>
       </div>
 
-      <!-- Zone vidéo interactive (cliquable pour placer les cadres) -->
+      <!-- Zone vidéo cliquable : vidéo et cadres partagent le même repère zoomé 3x -->
       <div
         id="videoStage"
-        class="relative rounded-xl overflow-hidden bg-black aspect-video flex items-center justify-center cursor-crosshair select-none"
+        class="relative rounded-xl overflow-hidden bg-black aspect-video cursor-crosshair select-none"
       >
-        <video id="webcamVideo" autoplay playsinline class="w-full h-full object-cover transition-transform duration-150"></video>
+        <div id="zoomedRig" class="absolute inset-0 w-full h-full origin-center scale-[3]">
+          <video id="webcamVideo" autoplay playsinline class="w-full h-full object-cover"></video>
 
-        <!-- Calque des 2 cadres positionnables -->
-        <div class="pointer-events-none absolute inset-0">
-          <div
-            id="boxCodeVisual"
-            class="absolute -translate-x-1/2 -translate-y-1/2 rounded-md border-2 border-amber-400 bg-amber-400/15 shadow-lg transition-all duration-75"
-          >
-            <span class="-top-5 left-0 absolute px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 text-[10px] font-bold whitespace-nowrap">
-              1. CODE
-            </span>
-          </div>
+          <!-- Calque des 2 cadres à l'échelle 3x (bordures fines proportionnelles) -->
+          <div class="pointer-events-none absolute inset-0">
+            <div
+              id="boxCodeVisual"
+              style="border-width: 0.65px;"
+              class="absolute -translate-x-1/2 -translate-y-1/2 rounded-[1px] border-amber-400 bg-amber-400/15"
+            >
+              <span
+                style="font-size: 3.3px; line-height: 1; padding: 0.6px 1.2px; top: -4.2px;"
+                class="left-0 absolute rounded-[0.8px] bg-amber-400 text-slate-950 font-bold whitespace-nowrap"
+              >
+                1. CODE
+              </span>
+            </div>
 
-          <div
-            id="boxColorVisual"
-            class="absolute -translate-x-1/2 -translate-y-1/2 rounded-md border-2 border-emerald-400 bg-emerald-400/15 shadow-lg transition-all duration-75"
-          >
-            <span class="-top-5 left-0 absolute px-1.5 py-0.5 rounded bg-emerald-400 text-slate-950 text-[10px] font-bold whitespace-nowrap">
-              2. COULEUR &amp; NOM
-            </span>
+            <div
+              id="boxColorVisual"
+              style="border-width: 0.65px;"
+              class="absolute -translate-x-1/2 -translate-y-1/2 rounded-[1px] border-emerald-400 bg-emerald-400/15"
+            >
+              <span
+                style="font-size: 3.3px; line-height: 1; padding: 0.6px 1.2px; top: -4.2px;"
+                class="left-0 absolute rounded-[0.8px] bg-emerald-400 text-slate-950 font-bold whitespace-nowrap"
+              >
+                2. COULEUR &amp; NOM
+              </span>
+            </div>
           </div>
         </div>
       </div>
@@ -219,15 +224,15 @@
   <script>
     const STORAGE_KEY = "spoolvault_3d_items_v2";
     const LEARNED_COLORS_KEY = "spoolvault_3d_learned_colors_v1";
+    const WEBCAM_ZOOM = 3.0;
 
-    // Centres (cx, cy) et dimensions (w, h) avec marge en fraction de la vue affichée (0..1)
-    const DEFAULT_CODE_BOX = { cx: 0.56, cy: 0.60, w: 0.15, h: 0.16 };
-    const DEFAULT_COLOR_BOX = { cx: 0.77, cy: 0.60, w: 0.24, h: 0.34 };
+    // Tailles proportionnelles adaptées au zoom 3x (en fraction de la vue zoomée)
+    const DEFAULT_CODE_BOX = { cx: 0.54, cy: 0.56, w: 0.08, h: 0.08 };
+    const DEFAULT_COLOR_BOX = { cx: 0.72, cy: 0.56, w: 0.13, h: 0.16 };
 
     let codeBox = { ...DEFAULT_CODE_BOX };
     let colorBox = { ...DEFAULT_COLOR_BOX };
     let nextClickTarget = "code"; // "code" puis "color"
-    let currentZoom = 1.5;
 
     const DEFAULT_COLOR_CODE_MAP = {
       "10100": { name: "Jade White", hex: "#FFFFFF", material: "PLA" },
@@ -260,16 +265,16 @@
 
     function updateBoxVisuals() {
       const cEl = $("boxCodeVisual");
-      cEl.style.left = `${(codeBox.cx * 100).toFixed(1)}%`;
-      cEl.style.top = `${(codeBox.cy * 100).toFixed(1)}%`;
-      cEl.style.width = `${(codeBox.w * 100).toFixed(1)}%`;
-      cEl.style.height = `${(codeBox.h * 100).toFixed(1)}%`;
+      cEl.style.left = `${(codeBox.cx * 100).toFixed(2)}%`;
+      cEl.style.top = `${(codeBox.cy * 100).toFixed(2)}%`;
+      cEl.style.width = `${(codeBox.w * 100).toFixed(2)}%`;
+      cEl.style.height = `${(codeBox.h * 100).toFixed(2)}%`;
 
       const nEl = $("boxColorVisual");
-      nEl.style.left = `${(colorBox.cx * 100).toFixed(1)}%`;
-      nEl.style.top = `${(colorBox.cy * 100).toFixed(1)}%`;
-      nEl.style.width = `${(colorBox.w * 100).toFixed(1)}%`;
-      nEl.style.height = `${(colorBox.h * 100).toFixed(1)}%`;
+      nEl.style.left = `${(colorBox.cx * 100).toFixed(2)}%`;
+      nEl.style.top = `${(colorBox.cy * 100).toFixed(2)}%`;
+      nEl.style.width = `${(colorBox.w * 100).toFixed(2)}%`;
+      nEl.style.height = `${(colorBox.h * 100).toFixed(2)}%`;
 
       const tCode = $("btnTargetCode");
       const tColor = $("btnTargetColor");
@@ -282,11 +287,6 @@
         tColor.className = "px-2.5 py-1 rounded-lg bg-emerald-400 text-slate-950 font-bold";
         $("placementHint").textContent = "Prochain clic : place le cadre 2. COULEUR & NOM (pastille + texte).";
       }
-    }
-
-    function applyZoomVisual() {
-      $("webcamVideo").style.transform = `scale(${currentZoom})`;
-      $("zoomLabel").textContent = `${currentZoom.toFixed(1)}x`;
     }
 
     function loadLearnedColors() {
@@ -465,8 +465,8 @@
       }).join("");
     }
 
-    // Construit un canvas zoomé correspondant exactement au rendu visuel du stage
-    function buildZoomedSourceCanvas(source, zoom = 1) {
+    // Recadre la source sur le zoom 3x centré (identique au rendu de #zoomedRig)
+    function buildZoomedSourceCanvas(source, zoom = WEBCAM_ZOOM) {
       const sw0 = source.videoWidth || source.naturalWidth || source.width || 1280;
       const sh0 = source.videoHeight || source.naturalHeight || source.height || 720;
 
@@ -483,8 +483,7 @@
       return out;
     }
 
-    // Découpe un rectangle centré (cx, cy, w, h) avec marge et agrandissement pour l'OCR
-    function cropCenteredBox(zoomedCanvas, box, scale = 2.6, grayscaleContrast = true) {
+    function cropCenteredBox(zoomedCanvas, box, scale = 2.5, grayscaleContrast = true) {
       const w = zoomedCanvas.width;
       const h = zoomedCanvas.height;
 
@@ -598,10 +597,10 @@
       };
     }
 
-    async function processTwoZonesFromSource(source, chosenMaterial, zoom = 1) {
+    async function processTwoZonesFromSource(source, chosenMaterial, zoom = WEBCAM_ZOOM) {
       const zoomedCanvas = buildZoomedSourceCanvas(source, zoom);
-      const codeCanvas = cropCenteredBox(zoomedCanvas, codeBox, 2.6, true);
-      const colorTextCanvas = cropCenteredBox(zoomedCanvas, colorBox, 2.3, true);
+      const codeCanvas = cropCenteredBox(zoomedCanvas, codeBox, 2.5, true);
+      const colorTextCanvas = cropCenteredBox(zoomedCanvas, colorBox, 2.2, true);
       const colorRawCanvas = cropCenteredBox(zoomedCanvas, colorBox, 1.0, false);
       const sampledHex = extractPastilleHex(colorRawCanvas);
 
@@ -653,7 +652,6 @@
       loadItems();
       render();
       updateBoxVisuals();
-      applyZoomVisual();
 
       $("fColorPicker").addEventListener("input", () => { $("fHex").value = $("fColorPicker").value.toUpperCase(); });
       $("fHex").addEventListener("input", () => {
@@ -719,7 +717,6 @@
           }
           nextClickTarget = "code";
           updateBoxVisuals();
-          applyZoomVisual();
           activeStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
           $("webcamVideo").srcObject = activeStream;
           $("webcamModal").classList.remove("hidden");
@@ -746,17 +743,20 @@
         updateBoxVisuals();
       });
 
-      $("zoomRange").addEventListener("input", (e) => {
-        currentZoom = parseFloat(e.target.value) || 1;
-        applyZoomVisual();
-      });
-
-      // Clic sur la vidéo pour positionner le cadre actif (avec marge préservée)
+      // Clic sur la zone visible zoomée 3x : convertit le clic en coordonnées dans #zoomedRig (0..1)
       $("videoStage").addEventListener("click", (e) => {
-        const rect = $("videoStage").getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
-        const nx = Math.max(0.08, Math.min(0.92, (e.clientX - rect.left) / rect.width));
-        const ny = Math.max(0.12, Math.min(0.88, (e.clientY - rect.top) / rect.height));
+        const stageRect = $("videoStage").getBoundingClientRect();
+        if (!stageRect.width || !stageRect.height) return;
+
+        // Position relative au centre de #videoStage, divisée par le zoom 3x pour retrouver la coordonnée dans #zoomedRig
+        const relXFromCenter = (e.clientX - (stageRect.left + stageRect.width / 2)) / WEBCAM_ZOOM;
+        const relYFromCenter = (e.clientY - (stageRect.top + stageRect.height / 2)) / WEBCAM_ZOOM;
+
+        const rigX = stageRect.width / 2 + relXFromCenter;
+        const rigY = stageRect.height / 2 + relYFromCenter;
+
+        const nx = Math.max(0.05, Math.min(0.95, rigX / stageRect.width));
+        const ny = Math.max(0.08, Math.min(0.92, rigY / stageRect.height));
 
         if (nextClickTarget === "code") {
           codeBox.cx = nx;
@@ -775,10 +775,9 @@
 
       $("btnSnapWebcam").addEventListener("click", async () => {
         const chosenMat = $("webcamMaterialSelect").value || "PLA";
-        const zoom = currentZoom;
         const v = $("webcamVideo");
         stopWebcam();
-        await processTwoZonesFromSource(v, chosenMat, zoom);
+        await processTwoZonesFromSource(v, chosenMat, WEBCAM_ZOOM);
       });
 
       $("spoolForm").addEventListener("submit", (e) => {
