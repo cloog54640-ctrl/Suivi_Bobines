@@ -20,10 +20,10 @@
           colors: {
             bambu: {
               green: '#00AE42',
-              dark: '#0E1116',
-              card: '#161B22',
-              elevated: '#1F2630',
-              border: '#2D3643',
+              dark: '#0f1419',
+              card: '#1a202c',
+              elevated: '#232b38',
+              border: '#2f3947',
             }
           }
         }
@@ -31,16 +31,14 @@
     };
   </script>
   <style>
-    /* Optimisations tactiles et esthétiques Bambu Studio Dark */
     * {
       -webkit-tap-highlight-color: transparent;
     }
     body {
-      background-color: #0E1116;
+      background-color: #0f1419;
       color: #F3F4F6;
       overscroll-behavior-y: contain;
     }
-    /* Animation du viseur caméra */
     @keyframes scanline {
       0% { top: 10%; opacity: 0.2; }
       50% { top: 85%; opacity: 0.95; }
@@ -55,16 +53,15 @@
       box-shadow: 0 0 12px #00AE42;
       animation: scanline 2.4s ease-in-out infinite;
     }
-    /* Custom scrollbar discrète */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
     }
     ::-webkit-scrollbar-track {
-      background: #0E1116;
+      background: #0f1419;
     }
     ::-webkit-scrollbar-thumb {
-      background: #2D3643;
+      background: #2f3947;
       border-radius: 9999px;
     }
   </style>
@@ -75,8 +72,7 @@
   <header class="sticky top-0 z-30 bg-bambu-dark/95 backdrop-blur-md border-b border-bambu-border px-4 py-3">
     <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-bambu-green/15 border border-bambu-green/40 flex items-center justify-center shrink-0">
-          <!-- Icône bobine SVG -->
+        <div class="w-10 h-10 rounded-xl bg-bambu-green/15 border border-bambu-green/40 flex items-center justify-center shrink-0">
           <svg class="w-5 h-5 text-bambu-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <circle cx="12" cy="12" r="9" />
             <circle cx="12" cy="12" r="3" />
@@ -87,72 +83,63 @@
           <h1 class="text-base font-bold tracking-tight text-white leading-tight flex items-center gap-1.5">
             BambuStock <span class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-bambu-green/20 text-bambu-green border border-bambu-green/30">AI</span>
           </h1>
-          <p id="header-summary" class="text-xs text-gray-400 font-medium">0 bobine • 0 g en stock</p>
+          <p id="header-summary" class="text-xs text-gray-400 font-medium">0.00 bobine • 0 g en stock</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <!-- Indicateur statut clé API -->
-        <button onclick="switchTab('settings')" id="api-status-badge" title="Configurer la clé API Gemini" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-bambu-card border border-bambu-border text-xs font-medium text-gray-300 active:scale-95 transition">
-          <span id="api-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
-          <span id="api-status-text" class="hidden sm:inline">Clé IA</span>
-          <svg class="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-            <circle cx="12" cy="12" r="3" />
-          </svg>
-        </button>
-      </div>
+      <button onclick="switchTab('settings')" id="api-status-badge" title="Configurer la clé API Gemini" class="min-h-[44px] flex items-center gap-2 px-3 py-2 rounded-xl bg-bambu-card border border-bambu-border text-xs font-medium text-gray-300 active:scale-95 transition">
+        <span id="api-dot" class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+        <span id="api-status-text">Configurer IA</span>
+      </button>
     </div>
   </header>
 
-  <!-- Zone de notification Toast (remplace alert) -->
+  <!-- Notifications Toast -->
   <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
 
   <!-- Contenu Principal -->
   <main class="flex-1 w-full max-w-3xl mx-auto px-4 pt-4">
 
     <!-- ========================================================= -->
-    <!-- VUE 1 : INVENTAIRE / STOCK                                -->
+    <!-- ONGLET 1 : STOCK / INVENTAIRE                             -->
     <!-- ========================================================= -->
     <section id="view-stock" class="space-y-4">
       
-      <!-- Cartes Statistiques Rapides -->
+      <!-- Cartes Statistiques -->
       <div class="grid grid-cols-3 gap-2.5">
         <div class="bg-bambu-card border border-bambu-border rounded-2xl p-3">
           <div class="text-[11px] uppercase tracking-wider text-gray-400 font-semibold">Poids Total</div>
-          <div id="stat-total-weight" class="text-lg sm:text-xl font-bold text-white font-mono mt-0.5">0 g</div>
+          <div id="stat-total-weight" class="text-base sm:text-xl font-bold text-white font-mono mt-0.5">0 g</div>
         </div>
         <div class="bg-bambu-card border border-bambu-border rounded-2xl p-3">
           <div class="text-[11px] uppercase tracking-wider text-gray-400 font-semibold">Équivalent</div>
-          <div id="stat-total-spools" class="text-lg sm:text-xl font-bold text-bambu-green font-mono mt-0.5">0.00 bob.</div>
+          <div id="stat-total-spools" class="text-base sm:text-xl font-bold text-bambu-green font-mono mt-0.5">0.00 bob.</div>
         </div>
         <div class="bg-bambu-card border border-bambu-border rounded-2xl p-3">
           <div class="text-[11px] uppercase tracking-wider text-gray-400 font-semibold">Références</div>
-          <div id="stat-total-refs" class="text-lg sm:text-xl font-bold text-white font-mono mt-0.5">0</div>
+          <div id="stat-total-refs" class="text-base sm:text-xl font-bold text-white font-mono mt-0.5">0</div>
         </div>
       </div>
 
-      <!-- Barre de recherche et filtres -->
+      <!-- Recherche et Filtres -->
       <div class="bg-bambu-card border border-bambu-border rounded-2xl p-3 space-y-2.5">
         <div class="relative">
           <svg class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <circle cx="11" cy="11" r="8" />
             <path d="M21 21l-4.35-4.35" stroke-linecap="round" />
           </svg>
-          <input type="text" id="search-input" oninput="renderStock()" placeholder="Rechercher code (ex: 10402) ou couleur..." class="w-full bg-bambu-dark border border-bambu-border rounded-xl pl-10 pr-9 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-bambu-green transition" />
-          <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white p-1">✕</button>
+          <input type="text" id="search-input" oninput="renderStock()" placeholder="Rechercher code (ex: 10402) ou couleur..." class="w-full min-h-[44px] bg-bambu-dark border border-bambu-border rounded-xl pl-10 pr-10 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-bambu-green transition" />
+          <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white p-2">✕</button>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <!-- Filtre Matériau -->
           <div class="flex items-center gap-1.5 overflow-x-auto" id="material-filters">
-            <button onclick="setMaterialFilter('ALL')" data-mat="ALL" class="mat-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-bambu-green text-white transition">Tous</button>
-            <button onclick="setMaterialFilter('PLA')" data-mat="PLA" class="mat-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-bambu-elevated text-gray-300 border border-bambu-border transition">PLA</button>
-            <button onclick="setMaterialFilter('PETG')" data-mat="PETG" class="mat-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-bambu-elevated text-gray-300 border border-bambu-border transition">PETG</button>
+            <button onclick="setMaterialFilter('ALL')" data-mat="ALL" class="mat-filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-bambu-green text-white transition">Tous</button>
+            <button onclick="setMaterialFilter('PLA')" data-mat="PLA" class="mat-filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-bambu-elevated text-gray-300 border border-bambu-border transition">PLA</button>
+            <button onclick="setMaterialFilter('PETG')" data-mat="PETG" class="mat-filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-bambu-elevated text-gray-300 border border-bambu-border transition">PETG</button>
           </div>
 
-          <!-- Tri -->
-          <select id="sort-select" onchange="renderStock()" class="bg-bambu-elevated border border-bambu-border rounded-xl px-2.5 py-1.5 text-xs font-medium text-gray-200 focus:outline-none focus:border-bambu-green">
+          <select id="sort-select" onchange="renderStock()" class="min-h-[38px] bg-bambu-elevated border border-bambu-border rounded-xl px-2.5 py-1.5 text-xs font-medium text-gray-200 focus:outline-none focus:border-bambu-green">
             <option value="code">Tri : Code (10100→)</option>
             <option value="weight_desc">Tri : Poids (Max → Min)</option>
             <option value="weight_asc">Tri : Poids (Min → Max)</option>
@@ -161,7 +148,7 @@
         </div>
       </div>
 
-      <!-- Liste des bobines en stock -->
+      <!-- Liste des bobines -->
       <div id="stock-list" class="space-y-3"></div>
 
       <!-- État vide -->
@@ -172,31 +159,30 @@
           </svg>
         </div>
         <div>
-          <h3 class="text-base font-semibold text-white">Aucune bobine trouvée</h3>
-          <p class="text-xs text-gray-400 mt-1 max-w-xs mx-auto">Scannez l'étiquette d'une boîte Bambu Lab avec votre caméra ou ajoutez une bobine manuellement.</p>
+          <h3 class="text-base font-semibold text-white">Aucune bobine en stock</h3>
+          <p class="text-xs text-gray-400 mt-1 max-w-xs mx-auto">Scannez l'étiquette d'une boîte Bambu Lab avec la caméra ou sélectionnez une référence dans le catalogue.</p>
         </div>
         <div class="pt-2 flex flex-wrap justify-center gap-2">
-          <button onclick="switchTab('scan')" class="px-4 py-2.5 rounded-xl bg-bambu-green text-white text-xs font-bold shadow-lg shadow-bambu-green/20 active:scale-95 transition">
-            📷 Scanner une étiquette
-          </button>
-          <button onclick="switchTab('add')" class="px-4 py-2.5 rounded-xl bg-bambu-elevated border border-bambu-border text-gray-200 text-xs font-semibold active:scale-95 transition">
-            + Ajout manuel
+          <button onclick="switchTab('scan')" class="min-h-[44px] px-4 py-2.5 rounded-xl bg-bambu-green text-white text-xs font-bold shadow-lg shadow-bambu-green/20 active:scale-95 transition">
+            📷 Scanner ou Ajouter une bobine
           </button>
         </div>
       </div>
     </section>
 
     <!-- ========================================================= -->
-    <!-- VUE 2 : SCANNER IA (CAMÉRA + PHOTO)                       -->
+    <!-- ONGLET 2 : SCANNER IA & AJOUT MANUEL                      -->
     <!-- ========================================================= -->
     <section id="view-scan" class="hidden space-y-4">
+      
+      <!-- Bloc Scanner Caméra -->
       <div class="bg-bambu-card border border-bambu-border rounded-2xl p-4 space-y-4">
         <div class="flex items-center justify-between">
           <div>
             <h2 class="text-base font-bold text-white">Scanner une étiquette Bambu Lab</h2>
-            <p class="text-xs text-gray-400">Visez le code filament (ex: 10402) et la pastille couleur</p>
+            <p class="text-xs text-gray-400">Visez le code filament (ex: 10402) et la pastille</p>
           </div>
-          <span class="text-[11px] font-mono px-2 py-1 rounded-lg bg-bambu-elevated text-bambu-green border border-bambu-border">Gemini Vision</span>
+          <span class="text-[11px] font-mono px-2 py-1 rounded-lg bg-bambu-elevated text-bambu-green border border-bambu-border">Gemini 3.5</span>
         </div>
 
         <!-- Alerte si clé API manquante -->
@@ -204,18 +190,18 @@
           <span class="text-amber-400 text-base leading-none mt-0.5">⚠️</span>
           <div class="flex-1 text-xs text-amber-200">
             <p class="font-semibold">Clé API Gemini requise</p>
-            <p class="text-amber-200/80 mt-0.5">Configurez votre clé <code class="font-mono bg-black/30 px-1 rounded">AQ...</code> ou <code class="font-mono bg-black/30 px-1 rounded">AIza...</code> pour analyser les étiquettes.</p>
-            <button onclick="switchTab('settings')" class="mt-2 px-3 py-1.5 rounded-lg bg-amber-500 text-black font-bold text-xs">Configurer maintenant</button>
+            <p class="text-amber-200/80 mt-0.5">Configurez votre clé <code class="font-mono bg-black/30 px-1 rounded">AQ...</code> dans Réglages pour scanner avec l'IA.</p>
+            <button onclick="switchTab('settings')" class="mt-2 min-h-[36px] px-3 py-1.5 rounded-lg bg-amber-500 text-black font-bold text-xs">Configurer maintenant</button>
           </div>
         </div>
 
-        <!-- Zone Caméra en direct -->
+        <!-- Zone Caméra / Aperçu -->
         <div class="relative w-full aspect-[4/3] bg-black rounded-2xl overflow-hidden border border-bambu-border flex items-center justify-center">
           <video id="camera-video" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
           <img id="captured-preview" alt="Aperçu capture" class="w-full h-full object-contain hidden" />
           <canvas id="capture-canvas" class="hidden"></canvas>
 
-          <!-- Overlay viseur -->
+          <!-- Viseur caméra -->
           <div id="camera-overlay" class="hidden absolute inset-0 pointer-events-none">
             <div class="absolute inset-6 border-2 border-white/40 rounded-xl">
               <div class="absolute -top-0.5 -left-0.5 w-6 h-6 border-t-4 border-l-4 border-bambu-green rounded-tl-lg"></div>
@@ -225,7 +211,7 @@
               <div class="scan-laser"></div>
             </div>
             <div class="absolute bottom-2 left-0 right-0 text-center">
-              <span class="bg-black/70 text-white text-[11px] px-2.5 py-1 rounded-full">Cadrez « Filament Code » et la pastille</span>
+              <span class="bg-black/75 text-white text-[11px] px-2.5 py-1 rounded-full">Cadrez « Filament Code » et la pastille</span>
             </div>
           </div>
 
@@ -237,106 +223,107 @@
                 <circle cx="12" cy="13" r="3" />
               </svg>
             </div>
-            <p class="text-xs text-gray-400">Activez la caméra arrière ou importez une photo de l'étiquette</p>
+            <p class="text-xs text-gray-400">Prenez en photo l'étiquette de la boîte ou de la bobine</p>
           </div>
 
           <!-- Spinner analyse IA -->
           <div id="ai-loading-overlay" class="hidden absolute inset-0 bg-black/80 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center">
             <div class="w-10 h-10 border-4 border-bambu-green border-t-transparent rounded-full animate-spin"></div>
-            <p class="text-sm font-bold text-white mt-3">Lecture de l'étiquette par Gemini...</p>
+            <p class="text-sm font-bold text-white mt-3">Lecture par Gemini 3.5 Flash-Lite...</p>
             <p class="text-xs text-gray-400 mt-1">Extraction du code filament et de la couleur</p>
           </div>
         </div>
 
-        <!-- Boutons de contrôle Caméra / Photo -->
+        <!-- Boutons Caméra / Appareil photo natif -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <button id="btn-start-camera" onclick="startCamera()" class="w-full py-3.5 px-4 rounded-xl bg-bambu-green hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-bambu-green/20 active:scale-95 transition">
+          <label class="min-h-[48px] w-full py-3 px-4 rounded-xl bg-bambu-green hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-bambu-green/20 active:scale-95 transition">
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+              <circle cx="12" cy="13" r="3" />
             </svg>
-            Ouvrir la caméra
-          </button>
-
-          <button id="btn-capture-photo" onclick="captureAndAnalyze()" class="hidden w-full py-3.5 px-4 rounded-xl bg-bambu-green hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-bambu-green/25 active:scale-95 transition">
-            <span class="w-3.5 h-3.5 rounded-full bg-white animate-pulse"></span>
-            Capturer & Analyser
-          </button>
-
-          <!-- Fallback natif iOS / Android -->
-          <label class="w-full py-3.5 px-4 rounded-xl bg-bambu-elevated hover:bg-gray-800 border border-bambu-border text-gray-200 font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition">
-            <svg class="w-5 h-5 text-bambu-green" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
-            Photo / Appareil natif
+            Prendre une photo
             <input type="file" id="file-camera-input" accept="image/*" capture="environment" onchange="handleFileUpload(event)" class="hidden" />
           </label>
+
+          <button id="btn-start-camera" onclick="startCamera()" class="min-h-[48px] w-full py-3 px-4 rounded-xl bg-bambu-elevated hover:bg-gray-800 border border-bambu-border text-gray-200 font-semibold text-sm flex items-center justify-center gap-2 active:scale-95 transition">
+            <svg class="w-5 h-5 text-bambu-green" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            Caméra en direct
+          </button>
+
+          <button id="btn-capture-photo" onclick="captureAndAnalyze()" class="hidden sm:col-span-2 min-h-[48px] w-full py-3.5 px-4 rounded-xl bg-bambu-green hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-bambu-green/25 active:scale-95 transition">
+            <span class="w-3.5 h-3.5 rounded-full bg-white animate-pulse"></span>
+            Capturer & Analyser maintenant
+          </button>
         </div>
       </div>
 
-      <!-- Résultat de la reconnaissance IA -->
+      <!-- Résultat modifiable de la reconnaissance IA -->
       <div id="scan-result-card" class="hidden bg-bambu-card border-2 border-bambu-green rounded-2xl p-4 space-y-4 shadow-xl">
         <div class="flex items-center justify-between border-b border-bambu-border pb-3">
           <span class="text-xs font-bold uppercase tracking-wider text-bambu-green flex items-center gap-1.5">
-            ✓ Étiquette reconnue
+            ✓ Étiquette détectée (vérifiez avant ajout)
           </span>
-          <button onclick="resetScannerUI()" class="text-xs text-gray-400 hover:text-white underline">Nouveau scan</button>
+          <button onclick="resetScannerUI()" class="text-xs text-gray-400 hover:text-white underline py-1">Effacer</button>
         </div>
 
-        <div class="flex items-center gap-4">
-          <div id="scan-res-swatch" class="w-16 h-16 rounded-2xl border-2 border-white/20 shadow-inner shrink-0 flex items-center justify-center font-mono text-xs font-bold"></div>
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-2">
-              <span id="scan-res-code" class="font-mono text-base font-bold text-bambu-green bg-bambu-green/10 px-2 py-0.5 rounded-lg border border-bambu-green/30">10402</span>
-              <span id="scan-res-material" class="text-xs font-bold px-2 py-0.5 rounded-lg bg-bambu-elevated text-gray-200 border border-bambu-border">PLA</span>
+        <div class="flex items-center gap-3.5">
+          <div id="scan-res-swatch" class="w-16 h-16 rounded-2xl border-2 border-white/20 shadow-inner shrink-0"></div>
+          <div class="min-w-0 flex-1 space-y-2">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] uppercase text-gray-400 font-semibold">Code Filament</label>
+                <input type="text" id="scan-edit-code" oninput="onScanEditCodeChange()" maxlength="5" class="w-full min-h-[38px] bg-bambu-dark border border-bambu-border rounded-lg px-2.5 py-1 text-sm font-mono font-bold text-bambu-green focus:outline-none focus:border-bambu-green" />
+              </div>
+              <div>
+                <label class="block text-[10px] uppercase text-gray-400 font-semibold">Matériau</label>
+                <input type="text" id="scan-edit-material" class="w-full min-h-[38px] bg-bambu-dark border border-bambu-border rounded-lg px-2.5 py-1 text-sm font-semibold text-white focus:outline-none focus:border-bambu-green" />
+              </div>
             </div>
-            <h3 id="scan-res-name" class="text-lg font-bold text-white truncate mt-1">Sunflower Yellow</h3>
-            <p id="scan-res-sub" class="text-xs text-gray-400">Stock actuel : 0 g</p>
+            <div>
+              <label class="block text-[10px] uppercase text-gray-400 font-semibold">Nom de la couleur</label>
+              <input type="text" id="scan-edit-name" class="w-full min-h-[38px] bg-bambu-dark border border-bambu-border rounded-lg px-2.5 py-1 text-sm font-bold text-white focus:outline-none focus:border-bambu-green" />
+            </div>
           </div>
         </div>
 
-        <!-- Ajout rapide au stock -->
+        <p id="scan-res-sub" class="text-xs text-gray-400">Stock actuel : 0 g</p>
+
+        <!-- Quantité à ajouter -->
         <div class="bg-bambu-dark rounded-xl p-3 border border-bambu-border space-y-3">
-          <div class="flex items-center justify-between">
-            <label for="scan-add-weight" class="text-xs font-semibold text-gray-300">Poids à ajouter (grammes) :</label>
+          <div class="flex items-center justify-between gap-2">
+            <label for="scan-add-weight" class="text-xs font-semibold text-gray-300">Poids à ajouter (g) :</label>
             <div class="flex items-center gap-1.5">
-              <button type="button" onclick="adjustScanWeight(-250)" class="px-2 py-1 rounded-lg bg-bambu-elevated text-xs font-mono text-gray-300 border border-bambu-border">-250g</button>
-              <button type="button" onclick="setScanWeight(1000)" class="px-2 py-1 rounded-lg bg-bambu-elevated text-xs font-mono text-bambu-green border border-bambu-green/30">1 bobine</button>
+              <button type="button" onclick="setScanWeight(1000)" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-bambu-elevated text-xs font-mono text-bambu-green border border-bambu-green/30">1 bobine (1000g)</button>
+              <button type="button" onclick="setScanWeight(2000)" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-bambu-elevated text-xs font-mono text-gray-300 border border-bambu-border">2 bob.</button>
             </div>
           </div>
           <div class="flex items-center gap-2">
-            <input type="number" id="scan-add-weight" value="1000" step="25" min="25" class="w-full bg-bambu-card border border-bambu-border rounded-xl px-3.5 py-2.5 text-base font-mono font-bold text-white focus:outline-none focus:border-bambu-green" />
+            <input type="number" id="scan-add-weight" value="1000" step="25" min="25" class="w-full min-h-[44px] bg-bambu-card border border-bambu-border rounded-xl px-3.5 py-2 text-base font-mono font-bold text-white focus:outline-none focus:border-bambu-green" />
             <span class="text-sm font-mono text-gray-400 pr-1">g</span>
           </div>
-          <button onclick="confirmAddScannedFilament()" class="w-full py-3.5 rounded-xl bg-bambu-green hover:bg-emerald-500 text-white font-bold text-sm shadow-lg shadow-bambu-green/20 active:scale-95 transition">
-            + Ajouter au stock
+          <button onclick="confirmAddScannedFilament()" class="min-h-[48px] w-full py-3.5 rounded-xl bg-bambu-green hover:bg-emerald-500 text-white font-bold text-sm shadow-lg shadow-bambu-green/20 active:scale-95 transition">
+            + Confirmer et ajouter au stock
           </button>
         </div>
       </div>
-    </section>
 
-    <!-- ========================================================= -->
-    <!-- VUE 3 : AJOUT MANUEL & CATALOGUE                          -->
-    <!-- ========================================================= -->
-    <section id="view-add" class="hidden space-y-4">
+      <!-- Bloc Ajout Manuel depuis le Catalogue -->
       <div class="bg-bambu-card border border-bambu-border rounded-2xl p-4 space-y-4">
         <div>
-          <h2 class="text-base font-bold text-white">Ajout manuel rapide</h2>
-          <p class="text-xs text-gray-400">Sélectionnez une référence Bambu Lab ou saisissez un code</p>
+          <h2 class="text-base font-bold text-white">Ajout manuel depuis le catalogue</h2>
+          <p class="text-xs text-gray-400">Recherchez parmi les <span id="catalog-count">65</span> références Bambu Lab</p>
         </div>
 
-        <!-- Saisie directe du code à 5 chiffres -->
         <div>
-          <label class="block text-xs font-semibold text-gray-300 mb-1.5">1. Recherche rapide par code ou couleur</label>
-          <input type="text" id="manual-code-search" oninput="filterManualCatalog()" placeholder="Ex: 10402, Jade White, Matte..." class="w-full bg-bambu-dark border border-bambu-border rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-bambu-green" />
+          <input type="text" id="manual-code-search" oninput="filterManualCatalog()" placeholder="Filtrer par code (ex: 10402) ou nom (ex: Sunflower)..." class="w-full min-h-[44px] bg-bambu-dark border border-bambu-border rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-bambu-green" />
         </div>
 
-        <!-- Liste déroulante catalogue -->
         <div>
-          <label class="block text-xs font-semibold text-gray-300 mb-1.5">2. Référence catalogue (<span id="catalog-count">66</span> couleurs)</label>
-          <select id="manual-filament-select" onchange="updateManualPreview()" class="w-full bg-bambu-dark border border-bambu-border rounded-xl px-3.5 py-3 text-sm text-white focus:outline-none focus:border-bambu-green"></select>
+          <select id="manual-filament-select" onchange="updateManualPreview()" class="w-full min-h-[46px] bg-bambu-dark border border-bambu-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-bambu-green"></select>
         </div>
 
-        <!-- Aperçu sélection -->
         <div id="manual-preview-box" class="bg-bambu-dark border border-bambu-border rounded-xl p-3 flex items-center gap-3.5">
           <div id="manual-swatch" class="w-12 h-12 rounded-xl border border-white/20 shrink-0"></div>
           <div class="min-w-0 flex-1">
@@ -349,29 +336,27 @@
           </div>
         </div>
 
-        <!-- Quantité à ajouter -->
         <div class="space-y-2">
-          <label class="block text-xs font-semibold text-gray-300">3. Quantité à ajouter</label>
           <div class="grid grid-cols-4 gap-2">
-            <button type="button" onclick="setManualWeight(250)" class="py-2 rounded-xl bg-bambu-elevated border border-bambu-border text-xs font-mono font-semibold text-gray-200 active:scale-95">+250 g</button>
-            <button type="button" onclick="setManualWeight(500)" class="py-2 rounded-xl bg-bambu-elevated border border-bambu-border text-xs font-mono font-semibold text-gray-200 active:scale-95">+500 g</button>
-            <button type="button" onclick="setManualWeight(1000)" class="py-2 rounded-xl bg-bambu-green/20 border border-bambu-green/40 text-xs font-mono font-bold text-bambu-green active:scale-95">1 bobine</button>
-            <button type="button" onclick="setManualWeight(2000)" class="py-2 rounded-xl bg-bambu-elevated border border-bambu-border text-xs font-mono font-semibold text-gray-200 active:scale-95">2 bobines</button>
+            <button type="button" onclick="setManualWeight(250)" class="min-h-[40px] py-2 rounded-xl bg-bambu-elevated border border-bambu-border text-xs font-mono font-semibold text-gray-200 active:scale-95">+250 g</button>
+            <button type="button" onclick="setManualWeight(500)" class="min-h-[40px] py-2 rounded-xl bg-bambu-elevated border border-bambu-border text-xs font-mono font-semibold text-gray-200 active:scale-95">+500 g</button>
+            <button type="button" onclick="setManualWeight(1000)" class="min-h-[40px] py-2 rounded-xl bg-bambu-green/20 border border-bambu-green/40 text-xs font-mono font-bold text-bambu-green active:scale-95">1 bobine</button>
+            <button type="button" onclick="setManualWeight(2000)" class="min-h-[40px] py-2 rounded-xl bg-bambu-elevated border border-bambu-border text-xs font-mono font-semibold text-gray-200 active:scale-95">2 bobines</button>
           </div>
           <div class="flex items-center gap-2 pt-1">
-            <input type="number" id="manual-weight-input" value="1000" step="25" min="25" class="w-full bg-bambu-dark border border-bambu-border rounded-xl px-3.5 py-2.5 text-base font-mono font-bold text-white focus:outline-none focus:border-bambu-green" />
+            <input type="number" id="manual-weight-input" value="1000" step="25" min="25" class="w-full min-h-[44px] bg-bambu-dark border border-bambu-border rounded-xl px-3.5 py-2 text-base font-mono font-bold text-white focus:outline-none focus:border-bambu-green" />
             <span class="text-sm font-mono text-gray-400">grammes</span>
           </div>
         </div>
 
-        <button onclick="addManualFilament()" class="w-full py-3.5 rounded-xl bg-bambu-green hover:bg-emerald-500 text-white font-bold text-sm shadow-lg shadow-bambu-green/20 active:scale-95 transition">
+        <button onclick="addManualFilament()" class="min-h-[48px] w-full py-3.5 rounded-xl bg-bambu-green hover:bg-emerald-500 text-white font-bold text-sm shadow-lg shadow-bambu-green/20 active:scale-95 transition">
           + Ajouter cette bobine au stock
         </button>
       </div>
     </section>
 
     <!-- ========================================================= -->
-    <!-- VUE 4 : PARAMÈTRES, CLÉ IA & SAUVEGARDE JSON              -->
+    <!-- ONGLET 3 : RÉGLAGES, CLÉ IA & SAUVEGARDE                  -->
     <!-- ========================================================= -->
     <section id="view-settings" class="hidden space-y-4">
       
@@ -379,69 +364,74 @@
       <div class="bg-bambu-card border border-bambu-border rounded-2xl p-4 space-y-3.5">
         <div>
           <h2 class="text-base font-bold text-white">Configuration Clé API Gemini</h2>
-          <p class="text-xs text-gray-400 mt-0.5">Compatible clés <code class="text-bambu-green font-mono">AQ....</code> et <code class="text-bambu-green font-mono">AIza...</code> (stockée uniquement sur votre appareil).</p>
+          <p class="text-xs text-gray-400 mt-0.5">Compatible clés <code class="text-bambu-green font-mono">AQ....</code> et <code class="text-bambu-green font-mono">AIza...</code> (nettoyage ASCII automatique).</p>
         </div>
 
         <div class="space-y-2">
           <label for="api-key-input" class="block text-xs font-semibold text-gray-300">Votre clé API Google AI Studio</label>
-          <div class="relative flex items-center">
-            <input type="password" id="api-key-input" placeholder="AQ.Ab8RN6... ou AIzaSy..." class="w-full bg-bambu-dark border border-bambu-border rounded-xl pl-3.5 pr-12 py-3 text-sm font-mono text-white placeholder-gray-500 focus:outline-none focus:border-bambu-green" />
-            <button type="button" onclick="toggleApiKeyVisibility()" id="toggle-key-btn" class="absolute right-2.5 p-2 text-gray-400 hover:text-white" title="Afficher/Masquer">
-              <svg id="eye-icon" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-              </svg>
+          <div class="flex items-center gap-2">
+            <div class="relative flex-1 flex items-center">
+              <input type="password" id="api-key-input" placeholder="AQ.Ab8RN6... ou AIzaSy..." autocomplete="off" spellcheck="false" class="w-full min-h-[46px] bg-bambu-dark border border-bambu-border rounded-xl pl-3.5 pr-11 py-2.5 text-sm font-mono text-white placeholder-gray-500 focus:outline-none focus:border-bambu-green" />
+              <button type="button" onclick="toggleApiKeyVisibility()" class="absolute right-1.5 p-2.5 text-gray-400 hover:text-white" title="Afficher/Masquer">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+              </button>
+            </div>
+            <button type="button" onclick="pasteApiKeyFromClipboard()" class="min-h-[46px] px-3.5 py-2.5 rounded-xl bg-bambu-elevated hover:bg-gray-800 border border-bambu-border text-xs font-semibold text-gray-200 shrink-0 active:scale-95 transition">
+              Coller
             </button>
           </div>
         </div>
 
         <div class="flex flex-wrap gap-2">
-          <button onclick="saveApiKey()" class="flex-1 py-2.5 px-4 rounded-xl bg-bambu-green text-white text-xs font-bold active:scale-95 transition">
+          <button onclick="saveApiKey()" class="min-h-[44px] flex-1 py-2.5 px-4 rounded-xl bg-bambu-green text-white text-xs font-bold active:scale-95 transition">
             Enregistrer la clé
           </button>
-          <button onclick="testApiKey()" id="btn-test-api" class="flex-1 py-2.5 px-4 rounded-xl bg-bambu-elevated border border-bambu-border text-gray-200 text-xs font-semibold active:scale-95 transition">
+          <button onclick="testApiKey()" id="btn-test-api" class="min-h-[44px] flex-1 py-2.5 px-4 rounded-xl bg-bambu-elevated border border-bambu-border text-gray-200 text-xs font-semibold active:scale-95 transition">
             Tester la connexion
           </button>
         </div>
 
-        <div id="api-test-feedback" class="hidden text-xs rounded-xl p-3 border"></div>
+        <div id="api-test-feedback" class="hidden text-xs rounded-xl p-3 border leading-relaxed"></div>
       </div>
 
-      <!-- Bloc 2 : Catalogue Couleurs Bambu Lab (couleur.json) -->
+      <!-- Bloc 2 : Catalogue Couleurs Bambu Lab -->
       <div class="bg-bambu-card border border-bambu-border rounded-2xl p-4 space-y-3">
         <div class="flex items-start justify-between gap-2">
           <div>
             <h2 class="text-base font-bold text-white">Catalogue Couleurs (couleur.json)</h2>
-            <p class="text-xs text-gray-400 mt-0.5">Chargé automatiquement depuis <code class="font-mono text-gray-300">./couleur.json</code> sur GitHub s'il est présent, sinon base intégrée.</p>
+            <p class="text-xs text-gray-400 mt-0.5">Chargé automatiquement depuis <code class="font-mono text-gray-300">./couleur.json</code> sur GitHub, sinon catalogue intégré.</p>
           </div>
-          <span id="catalog-source-badge" class="text-[11px] font-mono px-2 py-1 rounded-lg bg-bambu-elevated text-gray-300 border border-bambu-border shrink-0">Intégré (66)</span>
+          <span id="catalog-source-badge" class="text-[11px] font-mono px-2 py-1 rounded-lg bg-bambu-elevated text-gray-300 border border-bambu-border shrink-0">Catalogue intégré (65)</span>
         </div>
 
-        <label class="w-full py-2.5 px-4 rounded-xl bg-bambu-elevated hover:bg-gray-800 border border-bambu-border text-gray-200 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition">
+        <label class="min-h-[44px] w-full py-2.5 px-4 rounded-xl bg-bambu-elevated hover:bg-gray-800 border border-bambu-border text-gray-200 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition">
           <svg class="w-4 h-4 text-bambu-green" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
           </svg>
-          Importer un fichier couleur.json mis à jour
+          Importer un fichier couleur.json personnalisé
           <input type="file" accept=".json,application/json" onchange="importCatalogJson(event)" class="hidden" />
         </label>
       </div>
 
-      <!-- Bloc 3 : Sauvegarde & Transfert du Stock (JSON) -->
+      <!-- Bloc 3 : Sauvegarde & Restauration du Stock -->
       <div class="bg-bambu-card border border-bambu-border rounded-2xl p-4 space-y-3">
         <div>
-          <h2 class="text-base font-bold text-white">Sauvegarde & Transfert du Stock</h2>
-          <p class="text-xs text-gray-400 mt-0.5">Exportez votre inventaire en JSON pour le sauvegarder ou le transférer entre votre téléphone et votre PC.</p>
+          <h2 class="text-base font-bold text-white">Sauvegarde & Restauration du Stock</h2>
+          <p class="text-xs text-gray-400 mt-0.5">Exportez votre inventaire en JSON pour le conserver ou le transférer sur un autre appareil.</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <button onclick="exportStockJson()" class="py-3 px-4 rounded-xl bg-bambu-elevated hover:bg-gray-800 border border-bambu-border text-white text-xs font-semibold flex items-center justify-center gap-2 active:scale-95 transition">
+          <button onclick="exportStockJson()" class="min-h-[44px] py-3 px-4 rounded-xl bg-bambu-elevated hover:bg-gray-800 border border-bambu-border text-white text-xs font-semibold flex items-center justify-center gap-2 active:scale-95 transition">
             <svg class="w-4 h-4 text-bambu-green" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
             </svg>
             Exporter le stock (.json)
           </button>
 
-          <label class="py-3 px-4 rounded-xl bg-bambu-elevated hover:bg-gray-800 border border-bambu-border text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition">
+          <label class="min-h-[44px] py-3 px-4 rounded-xl bg-bambu-elevated hover:bg-gray-800 border border-bambu-border text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition">
             <svg class="w-4 h-4 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
             </svg>
@@ -462,73 +452,65 @@
     <div class="bg-bambu-card border-t sm:border border-bambu-border w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2.5">
-          <div id="modal-swatch" class="w-8 h-8 rounded-lg border border-white/20"></div>
+          <div id="modal-swatch" class="w-9 h-9 rounded-xl border border-white/20"></div>
           <div>
             <h3 id="modal-title" class="text-sm font-bold text-white">10402 - Sunflower Yellow</h3>
             <p id="modal-current" class="text-xs text-gray-400">Stock actuel : 1000 g</p>
           </div>
         </div>
-        <button onclick="closeWeightModal()" class="p-2 text-gray-400 hover:text-white rounded-xl bg-bambu-elevated">✕</button>
+        <button onclick="closeWeightModal()" class="min-w-[40px] min-h-[40px] text-gray-400 hover:text-white rounded-xl bg-bambu-elevated flex items-center justify-center">✕</button>
       </div>
 
-      <!-- Mode : Soustraire ou Définir le poids exact -->
       <div class="grid grid-cols-2 gap-1.5 bg-bambu-dark p-1 rounded-xl border border-bambu-border">
-        <button type="button" id="mode-sub-btn" onclick="setModalMode('sub')" class="py-2 rounded-lg text-xs font-bold bg-bambu-green text-white transition">Soustraire (Impression)</button>
-        <button type="button" id="mode-set-btn" onclick="setModalMode('set')" class="py-2 rounded-lg text-xs font-semibold text-gray-400 transition">Définir poids exact</button>
+        <button type="button" id="mode-sub-btn" onclick="setModalMode('sub')" class="min-h-[38px] py-2 rounded-lg text-xs font-bold bg-bambu-green text-white transition">Soustraire (Impression)</button>
+        <button type="button" id="mode-set-btn" onclick="setModalMode('set')" class="min-h-[38px] py-2 rounded-lg text-xs font-semibold text-gray-400 transition">Définir poids exact</button>
       </div>
 
-      <!-- Raccourcis grammes -->
       <div class="grid grid-cols-4 gap-2">
-        <button type="button" onclick="applyModalPreset(25)" class="py-2 rounded-xl bg-bambu-elevated border border-bambu-border text-xs font-mono font-semibold text-gray-200">25 g</button>
-        <button type="button" onclick="applyModalPreset(50)" class="py-2 rounded-xl bg-bambu-elevated border border-bambu-border text-xs font-mono font-semibold text-gray-200">50 g</button>
-        <button type="button" onclick="applyModalPreset(100)" class="py-2 rounded-xl bg-bambu-elevated border border-bambu-border text-xs font-mono font-semibold text-gray-200">100 g</button>
-        <button type="button" onclick="applyModalPreset(250)" class="py-2 rounded-xl bg-bambu-elevated border border-bambu-border text-xs font-mono font-semibold text-gray-200">250 g</button>
+        <button type="button" onclick="applyModalPreset(25)" class="min-h-[40px] py-2 rounded-xl bg-bambu-elevated border border-bambu-border text-xs font-mono font-semibold text-gray-200">25 g</button>
+        <button type="button" onclick="applyModalPreset(50)" class="min-h-[40px] py-2 rounded-xl bg-bambu-elevated border border-bambu-border text-xs font-mono font-semibold text-gray-200">50 g</button>
+        <button type="button" onclick="applyModalPreset(100)" class="min-h-[40px] py-2 rounded-xl bg-bambu-elevated border border-bambu-border text-xs font-mono font-semibold text-gray-200">100 g</button>
+        <button type="button" onclick="applyModalPreset(250)" class="min-h-[40px] py-2 rounded-xl bg-bambu-elevated border border-bambu-border text-xs font-mono font-semibold text-gray-200">250 g</button>
       </div>
 
       <div>
         <label id="modal-input-label" class="block text-xs font-semibold text-gray-300 mb-1.5">Poids consommé par l'impression (g) :</label>
-        <input type="number" id="modal-weight-input" step="5" min="0" value="50" class="w-full bg-bambu-dark border border-bambu-border rounded-xl px-4 py-3 text-lg font-mono font-bold text-white focus:outline-none focus:border-bambu-green" />
+        <input type="number" id="modal-weight-input" step="5" min="0" value="50" class="w-full min-h-[48px] bg-bambu-dark border border-bambu-border rounded-xl px-4 py-3 text-lg font-mono font-bold text-white focus:outline-none focus:border-bambu-green" />
       </div>
 
       <div class="flex gap-2.5 pt-1">
-        <button onclick="closeWeightModal()" class="flex-1 py-3 rounded-xl bg-bambu-elevated text-gray-300 text-xs font-semibold">Annuler</button>
-        <button onclick="confirmModalWeight()" class="flex-1 py-3 rounded-xl bg-bambu-green text-white text-xs font-bold shadow-lg shadow-bambu-green/20">Valider</button>
+        <button onclick="closeWeightModal()" class="min-h-[46px] flex-1 py-3 rounded-xl bg-bambu-elevated text-gray-300 text-xs font-semibold">Annuler</button>
+        <button onclick="confirmModalWeight()" class="min-h-[46px] flex-1 py-3 rounded-xl bg-bambu-green text-white text-xs font-bold shadow-lg shadow-bambu-green/20">Valider</button>
       </div>
     </div>
   </div>
 
   <!-- ========================================================= -->
-  <!-- BARRE DE NAVIGATION INFÉRIEURE (MOBILE-FIRST)             -->
+  <!-- BARRE DE NAVIGATION INFÉRIEURE (3 ONGLETS)                -->
   <!-- ========================================================= -->
-  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-bambu-card/95 backdrop-blur-md border-t border-bambu-border px-2 py-1.5">
-    <div class="max-w-3xl mx-auto grid grid-cols-4 gap-1">
-      <button onclick="switchTab('stock')" id="nav-stock" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-bambu-green bg-bambu-green/10 transition">
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-bambu-card/95 backdrop-blur-md border-t border-bambu-border px-3 py-1.5">
+    <div class="max-w-3xl mx-auto grid grid-cols-3 gap-2">
+      <button onclick="switchTab('stock')" id="nav-stock" class="nav-btn min-h-[50px] flex flex-col items-center justify-center py-1.5 rounded-xl text-bambu-green bg-bambu-green/10 transition">
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
         </svg>
-        <span class="text-[11px] font-bold mt-0.5">Stock</span>
+        <span class="text-xs font-bold mt-0.5">Stock</span>
       </button>
 
-      <button onclick="switchTab('scan')" id="nav-scan" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-gray-400 hover:text-gray-200 transition">
+      <button onclick="switchTab('scan')" id="nav-scan" class="nav-btn min-h-[50px] flex flex-col items-center justify-center py-1.5 rounded-xl text-gray-400 hover:text-gray-200 transition">
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
           <circle cx="12" cy="13" r="3" />
         </svg>
-        <span class="text-[11px] font-semibold mt-0.5">Scanner IA</span>
+        <span class="text-xs font-semibold mt-0.5">Scanner</span>
       </button>
 
-      <button onclick="switchTab('add')" id="nav-add" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-gray-400 hover:text-gray-200 transition">
+      <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn min-h-[50px] flex flex-col items-center justify-center py-1.5 rounded-xl text-gray-400 hover:text-gray-200 transition">
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <circle cx="12" cy="12" r="3" />
         </svg>
-        <span class="text-[11px] font-semibold mt-0.5">Ajouter</span>
-      </button>
-
-      <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-gray-400 hover:text-gray-200 transition">
-        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
-        </svg>
-        <span class="text-[11px] font-semibold mt-0.5">Réglages</span>
+        <span class="text-xs font-semibold mt-0.5">Réglages</span>
       </button>
     </div>
   </nav>
@@ -537,7 +519,11 @@
   <!-- LOGIQUE JAVASCRIPT AUTONOME                               -->
   <!-- ========================================================= -->
   <script>
-    // 1. CATALOGUE BAMBU LAB INTÉGRÉ PAR DÉFAUT (issu de couleur.json)
+    // Modèle Gemini actif et endpoint officiel
+    const GEMINI_MODEL = 'gemini-3.5-flash-lite';
+    const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+
+    // Catalogue de secours complet des 65 références Bambu Lab (issu de couleur.json)
     const DEFAULT_CATALOG = {
       "10100": { "name": "Jade White", "hex": "#FFFFFF", "material": "PLA" },
       "10101": { "name": "Black", "hex": "#1B1B1B", "material": "PLA" },
@@ -606,21 +592,36 @@
       "33600": { "name": "Blue (HF)", "hex": "#0A2989", "material": "PETG" }
     };
 
-    // Clés de stockage localStorage
     const STORAGE_KEYS = {
       STOCK: 'bambustock_inventory_v1',
       API_KEY: 'bambustock_gemini_api_key_v1',
       CUSTOM_CATALOG: 'bambustock_custom_catalog_v1'
     };
 
-    // État global de l'application
     let catalog = { ...DEFAULT_CATALOG };
-    let stock = {}; // Format: { "10402": { weight: 1000, updatedAt: 1700000000 } }
+    let stock = {};
     let currentMaterialFilter = 'ALL';
     let mediaStream = null;
-    let lastScannedItem = null;
+    let scannedSwatchHex = '#00AE42';
     let activeModalCode = null;
-    let activeModalMode = 'sub'; // 'sub' ou 'set'
+    let activeModalMode = 'sub';
+
+    // =========================================================
+    // NETTOYAGE ASCII STRICT DE LA CLÉ API (ÉVITE ERREUR ISO-8859-1)
+    // =========================================================
+    function sanitizeApiKey(rawKey) {
+      if (!rawKey) return '';
+      return String(rawKey).replace(/[^\x21-\x7E]/g, '');
+    }
+
+    function getCleanApiKey() {
+      const stored = localStorage.getItem(STORAGE_KEYS.API_KEY) || '';
+      const clean = sanitizeApiKey(stored);
+      if (clean !== stored) {
+        localStorage.setItem(STORAGE_KEYS.API_KEY, clean);
+      }
+      return clean;
+    }
 
     // =========================================================
     // INITIALISATION
@@ -634,7 +635,6 @@
     });
 
     function loadSavedState() {
-      // Charger le catalogue personnalisé s'il existe
       try {
         const savedCat = localStorage.getItem(STORAGE_KEYS.CUSTOM_CATALOG);
         if (savedCat) {
@@ -648,7 +648,6 @@
         console.warn('Erreur lecture catalogue local:', e);
       }
 
-      // Charger le stock
       try {
         const savedStock = localStorage.getItem(STORAGE_KEYS.STOCK);
         if (savedStock) {
@@ -659,12 +658,10 @@
         stock = {};
       }
 
-      // Charger la clé API
-      const savedKey = localStorage.getItem(STORAGE_KEYS.API_KEY) || '';
-      document.getElementById('api-key-input').value = savedKey;
+      const cleanKey = getCleanApiKey();
+      document.getElementById('api-key-input').value = cleanKey;
     }
 
-    // Tentative de chargement automatique de ./couleur.json s'il est hébergé à côté sur GitHub
     async function tryFetchExternalCatalog() {
       try {
         const response = await fetch('./couleur.json', { cache: 'no-store' });
@@ -676,7 +673,7 @@
           }
         }
       } catch (err) {
-        // Silencieux si ouvert en local file:// ou si couleur.json n'est pas à côté
+        // Silencieux si ouvert hors serveur ou si couleur.json est absent
       }
     }
 
@@ -693,10 +690,10 @@
     }
 
     // =========================================================
-    // NAVIGATION PAR ONGLETS
+    // NAVIGATION PAR ONGLETS (3 ONGLETS)
     // =========================================================
     function switchTab(tabName) {
-      const views = ['stock', 'scan', 'add', 'settings'];
+      const views = ['stock', 'scan', 'settings'];
       views.forEach(v => {
         document.getElementById(`view-${v}`).classList.toggle('hidden', v !== tabName);
         const navBtn = document.getElementById(`nav-${v}`);
@@ -709,15 +706,11 @@
         }
       });
 
-      // Couper la caméra si on quitte l'onglet Scanner
       if (tabName !== 'scan') {
         stopCamera();
       } else {
-        const apiKey = (localStorage.getItem(STORAGE_KEYS.API_KEY) || '').trim();
-        document.getElementById('scan-no-key-warning').classList.toggle('hidden', apiKey.length > 5);
-      }
-
-      if (tabName === 'add') {
+        const cleanKey = getCleanApiKey();
+        document.getElementById('scan-no-key-warning').classList.toggle('hidden', cleanKey.length > 5);
         updateManualPreview();
       }
     }
@@ -752,24 +745,43 @@
       input.type = input.type === 'password' ? 'text' : 'password';
     }
 
+    async function pasteApiKeyFromClipboard() {
+      const input = document.getElementById('api-key-input');
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          const text = await navigator.clipboard.readText();
+          const clean = sanitizeApiKey(text);
+          input.value = clean;
+          saveApiKey();
+          return;
+        }
+      } catch (e) {
+        // Fallback si permission presse-papiers refusée
+      }
+      input.focus();
+      showToast('Appuyez longuement dans le champ puis choisissez Coller.', 'info');
+    }
+
     function saveApiKey() {
-      const key = document.getElementById('api-key-input').value.trim();
-      localStorage.setItem(STORAGE_KEYS.API_KEY, key);
+      const input = document.getElementById('api-key-input');
+      const cleanKey = sanitizeApiKey(input.value);
+      input.value = cleanKey;
+      localStorage.setItem(STORAGE_KEYS.API_KEY, cleanKey);
       updateApiStatusUI();
-      showToast(key ? 'Clé API enregistrée localement.' : 'Clé API effacée.', key ? 'success' : 'info');
+      showToast(cleanKey ? 'Clé API nettoyée et enregistrée.' : 'Clé API effacée.', cleanKey ? 'success' : 'info');
     }
 
     function updateApiStatusUI() {
-      const key = (localStorage.getItem(STORAGE_KEYS.API_KEY) || '').trim();
+      const cleanKey = getCleanApiKey();
       const dot = document.getElementById('api-dot');
       const txt = document.getElementById('api-status-text');
-      if (key.length > 10) {
-        dot.className = 'w-2 h-2 rounded-full bg-bambu-green shadow-[0_0_8px_#00AE42]';
-        txt.textContent = key.startsWith('AQ.') ? 'Clé AQ active' : 'Clé IA active';
+      if (cleanKey.length > 10) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-bambu-green shadow-[0_0_8px_#00AE42]';
+        txt.textContent = cleanKey.startsWith('AQ.') ? 'Clé AQ active' : 'Clé IA active';
         txt.classList.remove('text-amber-300');
         txt.classList.add('text-bambu-green');
       } else {
-        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
         txt.textContent = 'Configurer IA';
         txt.classList.add('text-amber-300');
         txt.classList.remove('text-bambu-green');
@@ -777,11 +789,14 @@
     }
 
     async function testApiKey() {
-      const key = document.getElementById('api-key-input').value.trim();
+      const input = document.getElementById('api-key-input');
+      const cleanKey = sanitizeApiKey(input.value);
+      input.value = cleanKey;
+
       const feedback = document.getElementById('api-test-feedback');
       const btn = document.getElementById('btn-test-api');
 
-      if (!key) {
+      if (!cleanKey) {
         feedback.className = 'text-xs rounded-xl p-3 border bg-red-500/10 border-red-500/40 text-red-200';
         feedback.textContent = 'Veuillez saisir une clé API commençant par AQ. ou AIza...';
         feedback.classList.remove('hidden');
@@ -793,15 +808,14 @@
       feedback.classList.add('hidden');
 
       try {
-        // Envoi obligatoire via l'en-tête x-goog-api-key pour supporter le format AQ....
-        const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', {
+        const response = await fetch(GEMINI_ENDPOINT, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'x-goog-api-key': key
+            'x-goog-api-key': cleanKey
           },
           body: JSON.stringify({
-            contents: [{ parts: [{ text: 'Réponds uniquement par le mot OK.' }] }]
+            contents: [{ parts: [{ text: 'Réponds uniquement par OK.' }] }]
           })
         });
 
@@ -810,10 +824,10 @@
           throw new Error(data?.error?.message || `Erreur HTTP ${response.status}`);
         }
 
-        localStorage.setItem(STORAGE_KEYS.API_KEY, key);
+        localStorage.setItem(STORAGE_KEYS.API_KEY, cleanKey);
         updateApiStatusUI();
         feedback.className = 'text-xs rounded-xl p-3 border bg-emerald-500/10 border-bambu-green/40 text-emerald-200';
-        feedback.innerHTML = `<strong>✓ Connexion réussie !</strong> Votre clé (${key.slice(0, 6)}...) fonctionne parfaitement avec Gemini 2.5 Flash.`;
+        feedback.innerHTML = `<strong>✓ Connexion réussie !</strong> Votre clé (${cleanKey.slice(0, 6)}...) est active avec <code>${GEMINI_MODEL}</code>.`;
         feedback.classList.remove('hidden');
       } catch (err) {
         feedback.className = 'text-xs rounded-xl p-3 border bg-red-500/10 border-red-500/40 text-red-200';
@@ -833,8 +847,8 @@
       document.querySelectorAll('.mat-filter-btn').forEach(btn => {
         const isActive = btn.dataset.mat === mat;
         btn.className = isActive
-          ? 'mat-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-bambu-green text-white transition'
-          : 'mat-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-bambu-elevated text-gray-300 border border-bambu-border transition';
+          ? 'mat-filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-bambu-green text-white transition'
+          : 'mat-filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-bambu-elevated text-gray-300 border border-bambu-border transition';
       });
       renderStock();
     }
@@ -862,6 +876,7 @@
     function isLightColor(hex) {
       if (!hex) return false;
       const c = hex.replace('#', '');
+      if (c.length < 6) return false;
       const r = parseInt(c.substr(0, 2), 16);
       const g = parseInt(c.substr(2, 2), 16);
       const b = parseInt(c.substr(4, 2), 16);
@@ -878,7 +893,6 @@
 
       document.getElementById('clear-search-btn').classList.toggle('hidden', query.length === 0);
 
-      // Calcul des totaux globaux
       let totalGrams = 0;
       const allCodes = Object.keys(stock);
       allCodes.forEach(code => {
@@ -891,20 +905,15 @@
       document.getElementById('stat-total-spools').textContent = `${totalSpoolsDecimal} bob.`;
       document.getElementById('stat-total-refs').textContent = allCodes.length;
 
-      // Filtrage des entrées
       let entries = allCodes.map(code => {
         const itemInfo = stock[code];
-        const catInfo = catalog[code] || {
-          name: itemInfo.customName || `Référence ${code}`,
-          hex: itemInfo.customHex || '#6B7280',
-          material: itemInfo.customMaterial || 'PLA'
-        };
+        const catInfo = catalog[code] || {};
         return {
           code,
           weight: Math.max(0, Number(itemInfo.weight || 0)),
-          name: catInfo.name,
-          hex: catInfo.hex,
-          material: catInfo.material
+          name: itemInfo.customName || catInfo.name || `Référence ${code}`,
+          hex: itemInfo.customHex || catInfo.hex || '#6B7280',
+          material: itemInfo.customMaterial || catInfo.material || 'PLA'
         };
       });
 
@@ -920,7 +929,6 @@
         );
       }
 
-      // Tri
       entries.sort((a, b) => {
         if (sortMode === 'weight_desc') return b.weight - a.weight;
         if (sortMode === 'weight_asc') return a.weight - b.weight;
@@ -937,13 +945,11 @@
       emptyEl.classList.add('hidden');
       listEl.innerHTML = entries.map(item => {
         const isZero = item.weight === 0;
-        // Pourcentage de la bobine en cours (ou 100% si multiple exact de 1000g > 0)
         const currentSpoolFill = isZero ? 0 : (item.weight % 1000 === 0 ? 100 : Math.round((item.weight % 1000) / 10));
         const lightSwatch = isLightColor(item.hex);
 
         return `
           <div class="bg-bambu-card border ${isZero ? 'border-red-500/40 bg-red-950/10' : 'border-bambu-border'} rounded-2xl p-4 space-y-3.5 transition">
-            <!-- Ligne supérieure : Pastille + Infos + Poids -->
             <div class="flex items-start justify-between gap-3">
               <div class="flex items-center gap-3 min-w-0">
                 <div class="w-12 h-12 rounded-2xl shrink-0 border-2 ${lightSwatch ? 'border-gray-500' : 'border-white/15'} shadow-md flex items-center justify-center" style="background-color: ${item.hex};">
@@ -951,7 +957,7 @@
                 </div>
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="font-mono text-xs font-bold px-2 py-0.5 rounded-md bg-bambu-elevated text-bambu-green border border-bambu-border">${item.code}</span>
+                    <span class="font-mono text-xs font-bold px-2 py-0.5 rounded-md bg-bambu-elevated text-bambu-green border border-bambu-border">#${item.code}</span>
                     <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-bambu-elevated text-gray-300">${item.material}</span>
                     ${isZero ? '<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-red-500/20 text-red-400 border border-red-500/30">Épuisé</span>' : ''}
                   </div>
@@ -960,8 +966,7 @@
                 </div>
               </div>
 
-              <!-- Poids en grammes (cliquable pour saisie précise) -->
-              <button onclick="openWeightModal('${item.code}')" class="text-right shrink-0 group active:scale-95 transition" title="Cliquer pour saisir un poids exact">
+              <button onclick="openWeightModal('${item.code}')" class="text-right shrink-0 group active:scale-95 transition" title="Ajuster le poids exact">
                 <div class="text-lg sm:text-xl font-extrabold font-mono ${isZero ? 'text-red-400' : 'text-white'} group-hover:text-bambu-green transition">
                   ${item.weight.toLocaleString('fr-FR')} <span class="text-xs font-normal text-gray-400">g</span>
                 </div>
@@ -969,26 +974,24 @@
               </button>
             </div>
 
-            <!-- Jauge visuelle de la bobine en cours -->
             <div class="w-full h-2.5 bg-bambu-dark rounded-full overflow-hidden border border-bambu-border/80">
               <div class="h-full rounded-full transition-all duration-300" style="width: ${currentSpoolFill}%; background-color: ${isZero ? '#EF4444' : item.hex};"></div>
             </div>
 
-            <!-- Boutons d'action rapides tactiles (-25g, +25g, -1 bobine, +1 bobine, Supprimer) -->
             <div class="grid grid-cols-5 gap-1.5 pt-0.5">
-              <button onclick="adjustStockWeight('${item.code}', -25)" ${isZero ? 'disabled' : ''} class="py-2.5 px-1 rounded-xl bg-bambu-elevated hover:bg-gray-800 disabled:opacity-35 border border-bambu-border text-xs font-mono font-bold text-rose-300 active:scale-95 transition">
+              <button onclick="adjustStockWeight('${item.code}', -25)" ${isZero ? 'disabled' : ''} class="min-h-[44px] py-2 px-1 rounded-xl bg-bambu-elevated hover:bg-gray-800 disabled:opacity-35 border border-bambu-border text-xs font-mono font-bold text-rose-300 active:scale-95 transition">
                 -25g
               </button>
-              <button onclick="adjustStockWeight('${item.code}', 25)" class="py-2.5 px-1 rounded-xl bg-bambu-elevated hover:bg-gray-800 border border-bambu-border text-xs font-mono font-bold text-emerald-300 active:scale-95 transition">
+              <button onclick="adjustStockWeight('${item.code}', 25)" class="min-h-[44px] py-2 px-1 rounded-xl bg-bambu-elevated hover:bg-gray-800 border border-bambu-border text-xs font-mono font-bold text-emerald-300 active:scale-95 transition">
                 +25g
               </button>
-              <button onclick="adjustStockWeight('${item.code}', -1000)" ${item.weight < 1000 ? 'disabled' : ''} class="py-2.5 px-1 rounded-xl bg-bambu-elevated hover:bg-gray-800 disabled:opacity-35 border border-bambu-border text-[11px] font-semibold text-rose-300 active:scale-95 transition">
+              <button onclick="adjustStockWeight('${item.code}', -1000)" ${item.weight < 1000 ? 'disabled' : ''} class="min-h-[44px] py-2 px-1 rounded-xl bg-bambu-elevated hover:bg-gray-800 disabled:opacity-35 border border-bambu-border text-[11px] font-semibold text-rose-300 active:scale-95 transition">
                 -1 bob.
               </button>
-              <button onclick="adjustStockWeight('${item.code}', 1000)" class="py-2.5 px-1 rounded-xl bg-bambu-green/15 hover:bg-bambu-green/25 border border-bambu-green/40 text-[11px] font-bold text-bambu-green active:scale-95 transition">
+              <button onclick="adjustStockWeight('${item.code}', 1000)" class="min-h-[44px] py-2 px-1 rounded-xl bg-bambu-green/15 hover:bg-bambu-green/25 border border-bambu-green/40 text-[11px] font-bold text-bambu-green active:scale-95 transition">
                 +1 bob.
               </button>
-              <button onclick="removeStockReference('${item.code}')" title="Supprimer la référence" class="py-2.5 px-1 rounded-xl bg-bambu-dark hover:bg-red-950/50 border border-bambu-border text-gray-400 hover:text-red-400 flex items-center justify-center active:scale-95 transition">
+              <button onclick="removeStockReference('${item.code}')" title="Supprimer la référence" class="min-h-[44px] py-2 px-1 rounded-xl bg-bambu-dark hover:bg-red-950/50 border border-bambu-border text-gray-400 hover:text-red-400 flex items-center justify-center active:scale-95 transition">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                 </svg>
@@ -1007,15 +1010,15 @@
       stock[code].updatedAt = Date.now();
       saveStock();
 
-      const label = catalog[code]?.name || code;
+      const label = stock[code].customName || catalog[code]?.name || code;
       const sign = deltaGrams > 0 ? `+${deltaGrams}` : `${deltaGrams}`;
-      showToast(`${label} (${code}) : ${sign} g → ${nextWeight} g`, deltaGrams > 0 ? 'success' : 'info');
+      showToast(`${label} (#${code}) : ${sign} g → ${nextWeight} g`, deltaGrams > 0 ? 'success' : 'info');
     }
 
     function removeStockReference(code) {
       delete stock[code];
       saveStock();
-      showToast(`Référence ${code} retirée de la liste.`, 'info');
+      showToast(`Référence #${code} retirée de la liste.`, 'info');
     }
 
     // =========================================================
@@ -1024,10 +1027,12 @@
     function openWeightModal(code) {
       activeModalCode = code;
       const item = stock[code];
-      const cat = catalog[code] || { name: item?.customName || code, hex: item?.customHex || '#6B7280' };
+      const cat = catalog[code] || {};
+      const name = item?.customName || cat.name || code;
+      const hex = item?.customHex || cat.hex || '#6B7280';
 
-      document.getElementById('modal-swatch').style.backgroundColor = cat.hex;
-      document.getElementById('modal-title').textContent = `${code} - ${cat.name}`;
+      document.getElementById('modal-swatch').style.backgroundColor = hex;
+      document.getElementById('modal-title').textContent = `#${code} - ${name}`;
       document.getElementById('modal-current').textContent = `Stock actuel : ${item.weight} g`;
       setModalMode('sub');
       document.getElementById('weight-modal').classList.remove('hidden');
@@ -1046,13 +1051,13 @@
       const input = document.getElementById('modal-weight-input');
 
       if (mode === 'sub') {
-        subBtn.className = 'py-2 rounded-lg text-xs font-bold bg-bambu-green text-white transition';
-        setBtn.className = 'py-2 rounded-lg text-xs font-semibold text-gray-400 transition';
+        subBtn.className = 'min-h-[38px] py-2 rounded-lg text-xs font-bold bg-bambu-green text-white transition';
+        setBtn.className = 'min-h-[38px] py-2 rounded-lg text-xs font-semibold text-gray-400 transition';
         label.textContent = "Poids consommé par l'impression (g) :";
         input.value = 50;
       } else {
-        setBtn.className = 'py-2 rounded-lg text-xs font-bold bg-bambu-green text-white transition';
-        subBtn.className = 'py-2 rounded-lg text-xs font-semibold text-gray-400 transition';
+        setBtn.className = 'min-h-[38px] py-2 rounded-lg text-xs font-bold bg-bambu-green text-white transition';
+        subBtn.className = 'min-h-[38px] py-2 rounded-lg text-xs font-semibold text-gray-400 transition';
         label.textContent = 'Nouveau poids total restant en stock (g) :';
         input.value = stock[activeModalCode]?.weight || 0;
       }
@@ -1081,7 +1086,7 @@
     }
 
     // =========================================================
-    // SCANNER CAMÉRA & RECONNAISSANCE GEMINI VISION
+    // SCANNER CAMÉRA & RECONNAISSANCE GEMINI 3.5 FLASH-LITE
     // =========================================================
     async function startCamera() {
       const video = document.getElementById('camera-video');
@@ -1111,8 +1116,8 @@
         btnCapture.classList.remove('hidden');
         document.getElementById('scan-result-card').classList.add('hidden');
       } catch (err) {
-        console.error('Erreur accès caméra:', err);
-        showToast('Caméra indisponible en direct. Utilisez le bouton "Photo / Appareil natif".', 'error');
+        console.error('Erreur caméra:', err);
+        showToast('Caméra en direct bloquée. Utilisez le bouton vert "Prendre une photo".', 'error');
       }
     }
 
@@ -1136,20 +1141,13 @@
       document.getElementById('scan-result-card').classList.add('hidden');
       document.getElementById('captured-preview').classList.add('hidden');
       document.getElementById('camera-placeholder').classList.remove('hidden');
-      startCamera();
     }
 
-    async function captureAndAnalyze() {
-      const video = document.getElementById('camera-video');
+    function resizeToJpegBase64(sourceEl, sourceW, sourceH) {
       const canvas = document.getElementById('capture-canvas');
-      const preview = document.getElementById('captured-preview');
-
-      if (!video.videoWidth) return;
-
-      // Redimensionnement léger (max 1024px) pour rapidité mobile
-      const maxDim = 1024;
-      let w = video.videoWidth;
-      let h = video.videoHeight;
+      const maxDim = 1280;
+      let w = sourceW;
+      let h = sourceH;
       if (w > maxDim || h > maxDim) {
         if (w > h) {
           h = Math.round((h * maxDim) / w);
@@ -1159,21 +1157,25 @@
           h = maxDim;
         }
       }
-
       canvas.width = w;
       canvas.height = h;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(video, 0, 0, w, h);
+      canvas.getContext('2d').drawImage(sourceEl, 0, 0, w, h);
+      return canvas.toDataURL('image/jpeg', 0.85);
+    }
 
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+    async function captureAndAnalyze() {
+      const video = document.getElementById('camera-video');
+      if (!video.videoWidth) return;
+
+      const dataUrl = resizeToJpegBase64(video, video.videoWidth, video.videoHeight);
       stopCamera();
 
+      const preview = document.getElementById('captured-preview');
       preview.src = dataUrl;
       preview.classList.remove('hidden');
       document.getElementById('camera-placeholder').classList.add('hidden');
 
-      const base64Data = dataUrl.split(',')[1];
-      await analyzeLabelWithGemini(base64Data, 'image/jpeg');
+      await analyzeLabelWithGemini(dataUrl.split(',')[1], 'image/jpeg');
     }
 
     function handleFileUpload(event) {
@@ -1182,33 +1184,16 @@
 
       stopCamera();
       const reader = new FileReader();
-      reader.onload = async (e) => {
+      reader.onload = (e) => {
         const img = new Image();
         img.onload = async () => {
-          const canvas = document.getElementById('capture-canvas');
-          const maxDim = 1024;
-          let w = img.width;
-          let h = img.height;
-          if (w > maxDim || h > maxDim) {
-            if (w > h) {
-              h = Math.round((h * maxDim) / w);
-              w = maxDim;
-            } else {
-              w = Math.round((w * maxDim) / h);
-              h = maxDim;
-            }
-          }
-          canvas.width = w;
-          canvas.height = h;
-          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-
-          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          const dataUrl = resizeToJpegBase64(img, img.width, img.height);
           const preview = document.getElementById('captured-preview');
-          preview.src = compressedDataUrl;
+          preview.src = dataUrl;
           preview.classList.remove('hidden');
           document.getElementById('camera-placeholder').classList.add('hidden');
 
-          await analyzeLabelWithGemini(compressedDataUrl.split(',')[1], 'image/jpeg');
+          await analyzeLabelWithGemini(dataUrl.split(',')[1], 'image/jpeg');
         };
         img.src = e.target.result;
       };
@@ -1217,8 +1202,8 @@
     }
 
     async function analyzeLabelWithGemini(base64Image, mimeType) {
-      const apiKey = (localStorage.getItem(STORAGE_KEYS.API_KEY) || '').trim();
-      if (!apiKey) {
+      const cleanKey = getCleanApiKey();
+      if (!cleanKey) {
         showToast('Veuillez configurer votre clé API Gemini dans Réglages.', 'error');
         switchTab('settings');
         return;
@@ -1228,19 +1213,20 @@
       loadingOverlay.classList.remove('hidden');
 
       const prompt = `Analyse cette étiquette de bobine de filament d'impression 3D Bambu Lab.
-Extrais uniquement les informations suivantes au format JSON strict (sans markdown, sans texte autour) :
+Extrais uniquement les informations suivantes au format JSON strict (sans markdown) :
 {
   "filament_code": "code à 5 chiffres à côté de Filament Code, ex: 10402",
+  "material": "matériau complet écrit sur l'étiquette, ex: PLA Basic, PLA Matte, PETG HF ou PETG",
   "color_name": "nom anglais de la couleur sous la pastille, ex: Sunflower Yellow",
-  "material": "matériau principal, ex: PLA ou PETG"
+  "weight_g": 1000
 }`;
 
       try {
-        const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', {
+        const response = await fetch(GEMINI_ENDPOINT, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'x-goog-api-key': apiKey
+            'x-goog-api-key': cleanKey
           },
           body: JSON.stringify({
             contents: [{
@@ -1270,12 +1256,18 @@ Extrais uniquement les informations suivantes au format JSON strict (sans markdo
         const cleanedJson = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
         const parsed = JSON.parse(cleanedJson);
 
-        const code = String(parsed.filament_code || '').replace(/\D/g, '').slice(0, 5);
+        let code = String(parsed.filament_code || '').replace(/\D/g, '').slice(0, 5);
+        // Recherche approximative si le code exact n'est pas lu mais que le nom correspond
+        if ((!code || !catalog[code]) && parsed.color_name) {
+          const matchedCode = findCodeByFuzzyName(parsed.color_name, parsed.material);
+          if (matchedCode) code = matchedCode;
+        }
+
         if (!code || code.length < 4) {
           throw new Error('Code filament illisible sur la photo. Rapprochez-vous de l’étiquette.');
         }
 
-        displayScanResult(code, parsed.color_name, parsed.material);
+        displayScanResult(code, parsed.color_name, parsed.material, parsed.weight_g);
       } catch (err) {
         console.error('Erreur Gemini Vision:', err);
         showToast(err.message || "Erreur lors de l'analyse de l'étiquette.", 'error');
@@ -1284,36 +1276,56 @@ Extrais uniquement les informations suivantes au format JSON strict (sans markdo
       }
     }
 
-    function displayScanResult(code, aiColorName, aiMaterial) {
+    function findCodeByFuzzyName(colorName, material) {
+      const targetName = String(colorName || '').trim().toLowerCase();
+      const targetMat = String(material || '').toUpperCase().includes('PETG') ? 'PETG' : 'PLA';
+      if (!targetName) return null;
+
+      for (const [code, info] of Object.entries(catalog)) {
+        if (info.name.toLowerCase() === targetName && info.material.toUpperCase().includes(targetMat)) {
+          return code;
+        }
+      }
+      for (const [code, info] of Object.entries(catalog)) {
+        if (info.name.toLowerCase().includes(targetName) || targetName.includes(info.name.toLowerCase())) {
+          return code;
+        }
+      }
+      return null;
+    }
+
+    function displayScanResult(code, aiColorName, aiMaterial, aiWeight) {
       const catEntry = catalog[code];
       const finalName = catEntry ? catEntry.name : (aiColorName || `Couleur ${code}`);
       const finalHex = catEntry ? catEntry.hex : '#00AE42';
-      const finalMaterial = catEntry ? catEntry.material : (aiMaterial && aiMaterial.toUpperCase().includes('PETG') ? 'PETG' : 'PLA');
+      const finalMaterial = aiMaterial || (catEntry ? catEntry.material : 'PLA');
+      const weightGrams = Number(aiWeight) > 0 ? Number(aiWeight) : 1000;
 
-      lastScannedItem = {
-        code,
-        name: finalName,
-        hex: finalHex,
-        material: finalMaterial
-      };
-
+      scannedSwatchHex = finalHex;
       const existingWeight = stock[code]?.weight || 0;
 
       document.getElementById('scan-res-swatch').style.backgroundColor = finalHex;
-      document.getElementById('scan-res-code').textContent = code;
-      document.getElementById('scan-res-material').textContent = finalMaterial;
-      document.getElementById('scan-res-name').textContent = finalName;
+      document.getElementById('scan-edit-code').value = code;
+      document.getElementById('scan-edit-material').value = finalMaterial;
+      document.getElementById('scan-edit-name').value = finalName;
       document.getElementById('scan-res-sub').textContent = `Stock actuel : ${existingWeight} g (${(existingWeight / 1000).toFixed(2)} bob.)`;
-      document.getElementById('scan-add-weight').value = 1000;
+      document.getElementById('scan-add-weight').value = weightGrams;
 
       document.getElementById('scan-result-card').classList.remove('hidden');
-      showToast(`Code ${code} (${finalName}) détecté !`, 'success');
+      showToast(`Code #${code} (${finalName}) détecté !`, 'success');
     }
 
-    function adjustScanWeight(delta) {
-      const input = document.getElementById('scan-add-weight');
-      const next = Math.max(25, (Number(input.value) || 0) + delta);
-      input.value = next;
+    function onScanEditCodeChange() {
+      const code = document.getElementById('scan-edit-code').value.trim();
+      const catEntry = catalog[code];
+      if (catEntry) {
+        scannedSwatchHex = catEntry.hex;
+        document.getElementById('scan-res-swatch').style.backgroundColor = catEntry.hex;
+        document.getElementById('scan-edit-name').value = catEntry.name;
+        document.getElementById('scan-edit-material').value = catEntry.material;
+      }
+      const existingWeight = stock[code]?.weight || 0;
+      document.getElementById('scan-res-sub').textContent = `Stock actuel : ${existingWeight} g (${(existingWeight / 1000).toFixed(2)} bob.)`;
     }
 
     function setScanWeight(val) {
@@ -1321,10 +1333,17 @@ Extrais uniquement les informations suivantes au format JSON strict (sans markdo
     }
 
     function confirmAddScannedFilament() {
-      if (!lastScannedItem) return;
+      const code = document.getElementById('scan-edit-code').value.trim();
+      const name = document.getElementById('scan-edit-name').value.trim() || `Couleur ${code}`;
+      const material = document.getElementById('scan-edit-material').value.trim() || 'PLA';
       const addGrams = Math.max(25, Math.round(Number(document.getElementById('scan-add-weight').value) || 1000));
-      const { code, name, hex, material } = lastScannedItem;
 
+      if (!code) {
+        showToast('Veuillez indiquer un code filament valide.', 'error');
+        return;
+      }
+
+      const hex = catalog[code]?.hex || scannedSwatchHex || '#00AE42';
       if (!stock[code]) {
         stock[code] = {
           weight: 0,
@@ -1333,12 +1352,16 @@ Extrais uniquement les informations suivantes au format JSON strict (sans markdo
           customMaterial: material,
           updatedAt: Date.now()
         };
+      } else {
+        stock[code].customName = name;
+        stock[code].customMaterial = material;
       }
+
       stock[code].weight += addGrams;
       stock[code].updatedAt = Date.now();
       saveStock();
 
-      showToast(`+${addGrams} g de ${name} (${code}) ajoutés !`, 'success');
+      showToast(`+${addGrams} g de ${name} (#${code}) ajoutés !`, 'success');
       document.getElementById('scan-result-card').classList.add('hidden');
       switchTab('stock');
     }
@@ -1362,7 +1385,7 @@ Extrais uniquement les informations suivantes au format JSON strict (sans markdo
 
       select.innerHTML = filtered.map(code => {
         const item = catalog[code];
-        return `<option value="${code}">${code} — ${item.name} (${item.material})</option>`;
+        return `<option value="${code}">#${code} — ${item.name} (${item.material})</option>`;
       }).join('');
 
       updateManualPreview();
@@ -1379,7 +1402,7 @@ Extrais uniquement les informations suivantes au format JSON strict (sans markdo
       if (!item) return;
 
       document.getElementById('manual-swatch').style.backgroundColor = item.hex;
-      document.getElementById('manual-code-badge').textContent = code;
+      document.getElementById('manual-code-badge').textContent = `#${code}`;
       document.getElementById('manual-mat-badge').textContent = item.material;
       document.getElementById('manual-name-label').textContent = item.name;
 
@@ -1410,7 +1433,7 @@ Extrais uniquement les informations suivantes au format JSON strict (sans markdo
       stock[code].updatedAt = Date.now();
       saveStock();
 
-      showToast(`+${addGrams} g de ${item.name} (${code}) ajoutés !`, 'success');
+      showToast(`+${addGrams} g de ${item.name} (#${code}) ajoutés !`, 'success');
       switchTab('stock');
     }
 
