@@ -274,7 +274,7 @@
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="block text-[10px] uppercase text-gray-400 font-semibold">Code Filament</label>
-                <input type="text" id="scan-edit-code" oninput="onScanEditCodeChange()" maxlength="5" class="w-full min-h-[38px] bg-bambu-dark border border-bambu-border rounded-lg px-2.5 py-1 text-sm font-mono font-bold text-bambu-green focus:outline-none focus:border-bambu-green" />
+                <input type="text" id="scan-edit-code" oninput="onScanEditCodeChange()" maxlength="6" class="w-full min-h-[38px] bg-bambu-dark border border-bambu-border rounded-lg px-2.5 py-1 text-sm font-mono font-bold text-bambu-green focus:outline-none focus:border-bambu-green" />
               </div>
               <div>
                 <label class="block text-[10px] uppercase text-gray-400 font-semibold">Matériau</label>
@@ -353,6 +353,61 @@
           + Ajouter cette bobine au stock
         </button>
       </div>
+
+      <!-- Bloc Création & Ajout Direct (Nouvelle référence + Stock + JSON) -->
+      <div class="bg-bambu-card border border-bambu-border rounded-2xl p-4 space-y-4">
+        <div>
+          <h2 class="text-base font-bold text-white">Création & Ajout direct (Hors catalogue)</h2>
+          <p class="text-xs text-gray-400">Saisissez les infos d'une bobine : elle sera ajoutée au stock ET enregistrée dans votre catalogue <code class="font-mono text-gray-300">couleur.json</code>.</p>
+        </div>
+
+        <form onsubmit="addDirectNewFilament(event)" class="space-y-3">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="direct-code" class="block text-[11px] font-semibold text-gray-300 mb-1">Code Filament *</label>
+              <input type="text" id="direct-code" required maxlength="6" oninput="onDirectCodeInput()" placeholder="ex: 10501" class="w-full min-h-[42px] bg-bambu-dark border border-bambu-border rounded-xl px-3 py-2 text-sm font-mono font-bold text-white placeholder-gray-500 focus:outline-none focus:border-bambu-green" />
+            </div>
+            <div>
+              <label for="direct-material" class="block text-[11px] font-semibold text-gray-300 mb-1">Matériau / Gamme *</label>
+              <input type="text" id="direct-material" list="material-suggestions" required value="PLA" placeholder="ex: PLA Matte" class="w-full min-h-[42px] bg-bambu-dark border border-bambu-border rounded-xl px-3 py-2 text-sm font-semibold text-white placeholder-gray-500 focus:outline-none focus:border-bambu-green" />
+            </div>
+          </div>
+
+          <div>
+            <label for="direct-name" class="block text-[11px] font-semibold text-gray-300 mb-1">Nom de la couleur *</label>
+            <input type="text" id="direct-name" required placeholder="ex: Mistletoe Green" class="w-full min-h-[42px] bg-bambu-dark border border-bambu-border rounded-xl px-3 py-2 text-sm font-semibold text-white placeholder-gray-500 focus:outline-none focus:border-bambu-green" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="direct-hex-text" class="block text-[11px] font-semibold text-gray-300 mb-1">Couleur pastille</label>
+              <div class="flex items-center gap-2">
+                <input type="color" id="direct-color-picker" value="#00AE42" oninput="syncDirectColorFromPicker(this.value)" class="w-11 h-[42px] rounded-xl bg-bambu-dark border border-bambu-border cursor-pointer p-1 shrink-0" />
+                <input type="text" id="direct-hex-text" value="#00AE42" maxlength="7" oninput="syncDirectColorFromText(this.value)" class="w-full min-h-[42px] bg-bambu-dark border border-bambu-border rounded-xl px-3 py-2 text-sm font-mono uppercase text-white focus:outline-none focus:border-bambu-green" />
+              </div>
+            </div>
+
+            <div>
+              <label for="direct-weight" class="block text-[11px] font-semibold text-gray-300 mb-1">Poids à ajouter (g) *</label>
+              <div class="flex items-center gap-1.5">
+                <input type="number" id="direct-weight" required value="1000" step="25" min="25" class="w-full min-h-[42px] bg-bambu-dark border border-bambu-border rounded-xl px-3 py-2 text-sm font-mono font-bold text-white focus:outline-none focus:border-bambu-green" />
+                <button type="button" onclick="document.getElementById('direct-weight').value = 1000" class="min-h-[42px] px-2.5 rounded-xl bg-bambu-elevated border border-bambu-border text-[11px] font-mono text-bambu-green shrink-0">1 bob.</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between bg-bambu-dark border border-bambu-border rounded-xl px-3 py-2.5">
+            <label for="direct-auto-download" class="text-xs text-gray-300 cursor-pointer select-none">
+              Télécharger automatiquement <code class="font-mono text-bambu-green">couleur.json</code> à jour
+            </label>
+            <input type="checkbox" id="direct-auto-download" class="w-4 h-4 accent-[#00AE42] rounded cursor-pointer" />
+          </div>
+
+          <button type="submit" class="min-h-[48px] w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg shadow-emerald-900/20 active:scale-95 transition">
+            + Enregistrer la référence & Ajouter au stock
+          </button>
+        </form>
+      </div>
     </section>
 
     <!-- ========================================================= -->
@@ -397,23 +452,96 @@
         <div id="api-test-feedback" class="hidden text-xs rounded-xl p-3 border leading-relaxed"></div>
       </div>
 
-      <!-- Bloc 2 : Catalogue Couleurs Bambu Lab -->
-      <div class="bg-bambu-card border border-bambu-border rounded-2xl p-4 space-y-3">
+      <!-- Bloc 2 : Éditeur du Catalogue Couleurs Bambu Lab -->
+      <div class="bg-bambu-card border border-bambu-border rounded-2xl p-4 space-y-4">
         <div class="flex items-start justify-between gap-2">
           <div>
-            <h2 class="text-base font-bold text-white">Catalogue Couleurs (couleur.json)</h2>
-            <p class="text-xs text-gray-400 mt-0.5">Chargé automatiquement depuis <code class="font-mono text-gray-300">./couleur.json</code> sur GitHub, sinon catalogue intégré.</p>
+            <h2 class="text-base font-bold text-white">Éditeur du Catalogue (couleur.json)</h2>
+            <p class="text-xs text-gray-400 mt-0.5">Ajoutez ou modifiez des références (ex : Mistletoe Green, PLA Matte, ABS...) et exportez votre fichier <code class="font-mono text-gray-300">couleur.json</code> à jour pour GitHub.</p>
           </div>
           <span id="catalog-source-badge" class="text-[11px] font-mono px-2 py-1 rounded-lg bg-bambu-elevated text-gray-300 border border-bambu-border shrink-0">Catalogue intégré (65)</span>
         </div>
 
-        <label class="min-h-[44px] w-full py-2.5 px-4 rounded-xl bg-bambu-elevated hover:bg-gray-800 border border-bambu-border text-gray-200 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition">
-          <svg class="w-4 h-4 text-bambu-green" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-          </svg>
-          Importer un fichier couleur.json personnalisé
-          <input type="file" accept=".json,application/json" onchange="importCatalogJson(event)" class="hidden" />
-        </label>
+        <!-- Formulaire Ajout / Édition d'une couleur -->
+        <form onsubmit="saveCatalogEntry(event)" class="bg-bambu-dark border border-bambu-border rounded-xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span id="cat-form-title" class="text-xs font-bold uppercase tracking-wider text-bambu-green">+ Ajouter / Modifier une référence</span>
+            <button type="button" id="cat-form-cancel-btn" onclick="resetCatalogForm()" class="hidden text-xs text-gray-400 hover:text-white underline">Annuler l'édition</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="cat-input-code" class="block text-[11px] font-semibold text-gray-300 mb-1">Code Filament (5 chiffres)</label>
+              <input type="text" id="cat-input-code" required maxlength="6" placeholder="ex: 10501" class="w-full min-h-[42px] bg-bambu-card border border-bambu-border rounded-xl px-3 py-2 text-sm font-mono font-bold text-white placeholder-gray-500 focus:outline-none focus:border-bambu-green" />
+            </div>
+            <div>
+              <label for="cat-input-material" class="block text-[11px] font-semibold text-gray-300 mb-1">Matériau / Gamme</label>
+              <input type="text" id="cat-input-material" list="material-suggestions" required placeholder="ex: PLA Basic, PLA Matte..." value="PLA" class="w-full min-h-[42px] bg-bambu-card border border-bambu-border rounded-xl px-3 py-2 text-sm font-semibold text-white placeholder-gray-500 focus:outline-none focus:border-bambu-green" />
+              <datalist id="material-suggestions">
+                <option value="PLA"></option>
+                <option value="PLA Basic"></option>
+                <option value="PLA Matte"></option>
+                <option value="PLA Silk"></option>
+                <option value="PLA-CF"></option>
+                <option value="PETG"></option>
+                <option value="PETG Basic"></option>
+                <option value="PETG HF"></option>
+                <option value="ABS"></option>
+                <option value="ASA"></option>
+                <option value="TPU"></option>
+              </datalist>
+            </div>
+          </div>
+
+          <div>
+            <label for="cat-input-name" class="block text-[11px] font-semibold text-gray-300 mb-1">Nom de la couleur (tel qu'écrit sur la boîte)</label>
+            <input type="text" id="cat-input-name" required placeholder="ex: Mistletoe Green" class="w-full min-h-[42px] bg-bambu-card border border-bambu-border rounded-xl px-3 py-2 text-sm font-semibold text-white placeholder-gray-500 focus:outline-none focus:border-bambu-green" />
+          </div>
+
+          <div>
+            <label for="cat-input-hex-text" class="block text-[11px] font-semibold text-gray-300 mb-1">Couleur visuelle (Pastille)</label>
+            <div class="flex items-center gap-2.5">
+              <input type="color" id="cat-input-color-picker" value="#3F8E43" oninput="syncColorFromPicker(this.value)" class="w-12 h-[42px] rounded-xl bg-bambu-card border border-bambu-border cursor-pointer p-1 shrink-0" />
+              <input type="text" id="cat-input-hex-text" value="#3F8E43" maxlength="7" oninput="syncColorFromText(this.value)" placeholder="#3F8E43" class="flex-1 min-h-[42px] bg-bambu-card border border-bambu-border rounded-xl px-3 py-2 text-sm font-mono uppercase text-white focus:outline-none focus:border-bambu-green" />
+            </div>
+          </div>
+
+          <button type="submit" class="min-h-[44px] w-full py-2.5 px-4 rounded-xl bg-bambu-green hover:bg-emerald-500 text-white text-xs font-bold shadow-lg shadow-bambu-green/15 active:scale-95 transition">
+            Enregistrer dans le catalogue
+          </button>
+        </form>
+
+        <!-- Recherche et Liste éditable du catalogue -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <input type="text" id="cat-editor-search" oninput="renderCatalogEditorList()" placeholder="Rechercher dans le catalogue (code, nom, matériau)..." class="w-full min-h-[40px] bg-bambu-dark border border-bambu-border rounded-xl px-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-bambu-green" />
+          </div>
+          <div id="cat-editor-list" class="max-h-64 overflow-y-auto space-y-1.5 pr-1"></div>
+        </div>
+
+        <!-- Boutons Export / Import / Réinitialisation -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-bambu-border">
+          <button type="button" onclick="exportCatalogJson()" class="min-h-[44px] w-full py-2.5 px-3 rounded-xl bg-bambu-green/15 hover:bg-bambu-green/25 border border-bambu-green/40 text-bambu-green text-xs font-bold flex items-center justify-center gap-2 active:scale-95 transition">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Exporter couleur.json (pour GitHub)
+          </button>
+
+          <label class="min-h-[44px] w-full py-2.5 px-3 rounded-xl bg-bambu-elevated hover:bg-gray-800 border border-bambu-border text-gray-200 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition">
+            <svg class="w-4 h-4 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            Importer couleur.json
+            <input type="file" accept=".json,application/json" onchange="importCatalogJson(event)" class="hidden" />
+          </label>
+        </div>
+
+        <div class="text-right">
+          <button type="button" onclick="resetCatalogToDefault()" class="text-[11px] text-gray-500 hover:text-rose-400 underline">
+            Réinitialiser le catalogue par défaut
+          </button>
+        </div>
       </div>
 
       <!-- Bloc 3 : Sauvegarde & Restauration du Stock -->
@@ -630,6 +758,7 @@
       loadSavedState();
       await tryFetchExternalCatalog();
       populateManualSelect();
+      renderCatalogEditorList();
       updateApiStatusUI();
       renderStock();
     });
@@ -658,8 +787,10 @@
         stock = {};
       }
 
-      const cleanKey = getCleanApiKey();
-      document.getElementById('api-key-input').value = cleanKey;
+      const savedKey = getCleanApiKey();
+      if (savedKey) {
+        document.getElementById('api-key-input').value = savedKey;
+      }
     }
 
     async function tryFetchExternalCatalog() {
@@ -668,8 +799,9 @@
         if (response.ok) {
           const externalData = await response.json();
           if (externalData && typeof externalData === 'object' && Object.keys(externalData).length > 0) {
-            catalog = { ...DEFAULT_CATALOG, ...externalData };
-            updateCatalogBadge(`GitHub couleur.json (${Object.keys(catalog).length})`);
+            const savedCat = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM_CATALOG) || '{}');
+            catalog = { ...DEFAULT_CATALOG, ...externalData, ...savedCat };
+            updateCatalogBadge(`Actif (${Object.keys(catalog).length} réf.)`);
           }
         }
       } catch (err) {
@@ -677,10 +809,10 @@
       }
     }
 
-    function updateCatalogBadge(text) {
+    function updateCatalogBadge(label) {
       const badge = document.getElementById('catalog-source-badge');
-      if (badge) badge.textContent = text;
       const countEl = document.getElementById('catalog-count');
+      if (badge) badge.textContent = label;
       if (countEl) countEl.textContent = Object.keys(catalog).length;
     }
 
@@ -690,17 +822,19 @@
     }
 
     // =========================================================
-    // NAVIGATION PAR ONGLETS (3 ONGLETS)
+    // NAVIGATION PAR ONGLETS
     // =========================================================
     function switchTab(tabName) {
       const views = ['stock', 'scan', 'settings'];
       views.forEach(v => {
-        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== tabName);
+        const viewEl = document.getElementById(`view-${v}`);
         const navBtn = document.getElementById(`nav-${v}`);
         if (v === tabName) {
+          viewEl.classList.remove('hidden');
           navBtn.classList.add('text-bambu-green', 'bg-bambu-green/10');
           navBtn.classList.remove('text-gray-400');
         } else {
+          viewEl.classList.add('hidden');
           navBtn.classList.remove('text-bambu-green', 'bg-bambu-green/10');
           navBtn.classList.add('text-gray-400');
         }
@@ -709,36 +843,12 @@
       if (tabName !== 'scan') {
         stopCamera();
       } else {
-        const cleanKey = getCleanApiKey();
-        document.getElementById('scan-no-key-warning').classList.toggle('hidden', cleanKey.length > 5);
-        updateManualPreview();
+        updateScanApiWarning();
       }
     }
 
     // =========================================================
-    // NOTIFICATIONS TOAST (SANS ALERT)
-    // =========================================================
-    function showToast(message, type = 'success') {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      const styles = {
-        success: 'bg-emerald-950/95 border-bambu-green text-emerald-100',
-        error: 'bg-red-950/95 border-red-500 text-red-100',
-        info: 'bg-bambu-elevated/95 border-sky-500 text-sky-100'
-      };
-      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs font-semibold flex items-center justify-between gap-3 transition-all duration-300 ${styles[type] || styles.info}`;
-      toast.innerHTML = `<span>${message}</span>`;
-      container.appendChild(toast);
-
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateY(-8px)';
-        setTimeout(() => toast.remove(), 300);
-      }, 3200);
-    }
-
-    // =========================================================
-    // GESTION DE LA CLÉ API GEMINI (COMPATIBLE AQ.... ET AIza...)
+    // GESTION DE LA CLÉ API GEMINI (AQ... & AIza...)
     // =========================================================
     function toggleApiKeyVisibility() {
       const input = document.getElementById('api-key-input');
@@ -746,93 +856,105 @@
     }
 
     async function pasteApiKeyFromClipboard() {
-      const input = document.getElementById('api-key-input');
       try {
-        if (navigator.clipboard && navigator.clipboard.readText) {
-          const text = await navigator.clipboard.readText();
-          const clean = sanitizeApiKey(text);
-          input.value = clean;
-          saveApiKey();
-          return;
-        }
+        const text = await navigator.clipboard.readText();
+        const cleaned = sanitizeApiKey(text);
+        document.getElementById('api-key-input').value = cleaned;
+        showToast('Clé collée et nettoyée.', 'info');
       } catch (e) {
-        // Fallback si permission presse-papiers refusée
+        showToast('Utilisez un appui long → Coller dans le champ texte.', 'info');
       }
-      input.focus();
-      showToast('Appuyez longuement dans le champ puis choisissez Coller.', 'info');
     }
 
     function saveApiKey() {
-      const input = document.getElementById('api-key-input');
-      const cleanKey = sanitizeApiKey(input.value);
-      input.value = cleanKey;
-      localStorage.setItem(STORAGE_KEYS.API_KEY, cleanKey);
+      const raw = document.getElementById('api-key-input').value;
+      const cleaned = sanitizeApiKey(raw);
+      document.getElementById('api-key-input').value = cleaned;
+
+      if (!cleaned) {
+        localStorage.removeItem(STORAGE_KEYS.API_KEY);
+        updateApiStatusUI();
+        showToast('Clé API supprimée.', 'info');
+        return;
+      }
+
+      localStorage.setItem(STORAGE_KEYS.API_KEY, cleaned);
       updateApiStatusUI();
-      showToast(cleanKey ? 'Clé API nettoyée et enregistrée.' : 'Clé API effacée.', cleanKey ? 'success' : 'info');
+      showToast('Clé API enregistrée (format ASCII validé).', 'success');
     }
 
     function updateApiStatusUI() {
-      const cleanKey = getCleanApiKey();
+      const key = getCleanApiKey();
       const dot = document.getElementById('api-dot');
-      const txt = document.getElementById('api-status-text');
-      if (cleanKey.length > 10) {
+      const statusText = document.getElementById('api-status-text');
+
+      if (key) {
         dot.className = 'w-2.5 h-2.5 rounded-full bg-bambu-green shadow-[0_0_8px_#00AE42]';
-        txt.textContent = cleanKey.startsWith('AQ.') ? 'Clé AQ active' : 'Clé IA active';
-        txt.classList.remove('text-amber-300');
-        txt.classList.add('text-bambu-green');
+        const prefix = key.startsWith('AQ.') ? 'Clé AQ active' : (key.startsWith('AIza') ? 'Clé AIza active' : 'Clé active');
+        statusText.textContent = prefix;
       } else {
         dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
-        txt.textContent = 'Configurer IA';
-        txt.classList.add('text-amber-300');
-        txt.classList.remove('text-bambu-green');
+        statusText.textContent = 'Configurer IA';
+      }
+      updateScanApiWarning();
+    }
+
+    function updateScanApiWarning() {
+      const key = getCleanApiKey();
+      const warn = document.getElementById('scan-no-key-warning');
+      if (!warn) return;
+      if (!key) {
+        warn.classList.remove('hidden');
+      } else {
+        warn.classList.add('hidden');
       }
     }
 
     async function testApiKey() {
-      const input = document.getElementById('api-key-input');
-      const cleanKey = sanitizeApiKey(input.value);
-      input.value = cleanKey;
+      const rawInput = document.getElementById('api-key-input').value;
+      const key = sanitizeApiKey(rawInput);
+      document.getElementById('api-key-input').value = key;
 
       const feedback = document.getElementById('api-test-feedback');
       const btn = document.getElementById('btn-test-api');
 
-      if (!cleanKey) {
-        feedback.className = 'text-xs rounded-xl p-3 border bg-red-500/10 border-red-500/40 text-red-200';
-        feedback.textContent = 'Veuillez saisir une clé API commençant par AQ. ou AIza...';
-        feedback.classList.remove('hidden');
+      if (!key) {
+        showToast('Veuillez saisir une clé API d\'abord.', 'error');
         return;
       }
 
+      localStorage.setItem(STORAGE_KEYS.API_KEY, key);
+      updateApiStatusUI();
+
       btn.disabled = true;
       btn.textContent = 'Test en cours...';
-      feedback.classList.add('hidden');
+      feedback.className = 'text-xs rounded-xl p-3 border bg-bambu-dark border-bambu-border text-gray-300';
+      feedback.textContent = `Vérification de la clé avec ${GEMINI_MODEL}...`;
+      feedback.classList.remove('hidden');
 
       try {
-        const response = await fetch(GEMINI_ENDPOINT, {
+        const res = await fetch(GEMINI_ENDPOINT, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'x-goog-api-key': cleanKey
+            'x-goog-api-key': key
           },
           body: JSON.stringify({
-            contents: [{ parts: [{ text: 'Réponds uniquement par OK.' }] }]
+            contents: [{ parts: [{ text: 'Réponds uniquement OK.' }] }]
           })
         });
 
-        const data = await response.json();
-        if (!response.ok) {
-          throw new Error(data?.error?.message || `Erreur HTTP ${response.status}`);
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data?.error?.message || `Erreur HTTP ${res.status}`);
         }
 
-        localStorage.setItem(STORAGE_KEYS.API_KEY, cleanKey);
-        updateApiStatusUI();
-        feedback.className = 'text-xs rounded-xl p-3 border bg-emerald-500/10 border-bambu-green/40 text-emerald-200';
-        feedback.innerHTML = `<strong>✓ Connexion réussie !</strong> Votre clé (${cleanKey.slice(0, 6)}...) est active avec <code>${GEMINI_MODEL}</code>.`;
-        feedback.classList.remove('hidden');
+        feedback.className = 'text-xs rounded-xl p-3 border bg-emerald-950/50 border-bambu-green/50 text-emerald-300';
+        feedback.textContent = `✓ Connexion réussie ! Votre clé (${key.slice(0, 6)}...) fonctionne parfaitement avec ${GEMINI_MODEL}.`;
+        showToast('Connexion Gemini validée !', 'success');
       } catch (err) {
-        feedback.className = 'text-xs rounded-xl p-3 border bg-red-500/10 border-red-500/40 text-red-200';
-        feedback.innerHTML = `<strong>✕ Échec de connexion :</strong> ${err.message}`;
-        feedback.classList.remove('hidden');
+        feedback.className = 'text-xs rounded-xl p-3 border bg-red-950/50 border-red-500/50 text-red-300';
+        feedback.textContent = `✕ Échec de connexion : ${err.message}`;
       } finally {
         btn.disabled = false;
         btn.textContent = 'Tester la connexion';
@@ -840,259 +962,13 @@
     }
 
     // =========================================================
-    // RENDU DU STOCK & CALCULS DE BOBINES (1000g / PALIER 25g)
-    // =========================================================
-    function setMaterialFilter(mat) {
-      currentMaterialFilter = mat;
-      document.querySelectorAll('.mat-filter-btn').forEach(btn => {
-        const isActive = btn.dataset.mat === mat;
-        btn.className = isActive
-          ? 'mat-filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-bambu-green text-white transition'
-          : 'mat-filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-bambu-elevated text-gray-300 border border-bambu-border transition';
-      });
-      renderStock();
-    }
-
-    function clearSearch() {
-      document.getElementById('search-input').value = '';
-      renderStock();
-    }
-
-    function formatSpoolDetails(weightGrams) {
-      if (weightGrams <= 0) return 'Stock épuisé (0 bobine)';
-      const fullSpools = Math.floor(weightGrams / 1000);
-      const remainder = weightGrams % 1000;
-      const decimalSpools = (weightGrams / 1000).toFixed(2).replace('.', ',');
-
-      if (fullSpools > 0 && remainder > 0) {
-        return `${decimalSpools} bob. (${fullSpools} complète${fullSpools > 1 ? 's' : ''} + ${remainder} g)`;
-      } else if (fullSpools > 0) {
-        return `${fullSpools} bobine${fullSpools > 1 ? 's' : ''} complète${fullSpools > 1 ? 's' : ''}`;
-      } else {
-        return `${decimalSpools} bobine (${remainder} g restants)`;
-      }
-    }
-
-    function isLightColor(hex) {
-      if (!hex) return false;
-      const c = hex.replace('#', '');
-      if (c.length < 6) return false;
-      const r = parseInt(c.substr(0, 2), 16);
-      const g = parseInt(c.substr(2, 2), 16);
-      const b = parseInt(c.substr(4, 2), 16);
-      const brightness = (r * 299 + g * 587 + b * 114) / 1000;
-      return brightness > 185;
-    }
-
-    function renderStock() {
-      const listEl = document.getElementById('stock-list');
-      const emptyEl = document.getElementById('empty-stock-state');
-      const searchInput = document.getElementById('search-input');
-      const query = searchInput.value.trim().toLowerCase();
-      const sortMode = document.getElementById('sort-select').value;
-
-      document.getElementById('clear-search-btn').classList.toggle('hidden', query.length === 0);
-
-      let totalGrams = 0;
-      const allCodes = Object.keys(stock);
-      allCodes.forEach(code => {
-        totalGrams += Math.max(0, Number(stock[code]?.weight || 0));
-      });
-
-      const totalSpoolsDecimal = (totalGrams / 1000).toFixed(2);
-      document.getElementById('header-summary').textContent = `${totalSpoolsDecimal} bobines • ${totalGrams.toLocaleString('fr-FR')} g en stock`;
-      document.getElementById('stat-total-weight').textContent = `${totalGrams.toLocaleString('fr-FR')} g`;
-      document.getElementById('stat-total-spools').textContent = `${totalSpoolsDecimal} bob.`;
-      document.getElementById('stat-total-refs').textContent = allCodes.length;
-
-      let entries = allCodes.map(code => {
-        const itemInfo = stock[code];
-        const catInfo = catalog[code] || {};
-        return {
-          code,
-          weight: Math.max(0, Number(itemInfo.weight || 0)),
-          name: itemInfo.customName || catInfo.name || `Référence ${code}`,
-          hex: itemInfo.customHex || catInfo.hex || '#6B7280',
-          material: itemInfo.customMaterial || catInfo.material || 'PLA'
-        };
-      });
-
-      if (currentMaterialFilter !== 'ALL') {
-        entries = entries.filter(e => e.material.toUpperCase().includes(currentMaterialFilter));
-      }
-
-      if (query) {
-        entries = entries.filter(e =>
-          e.code.toLowerCase().includes(query) ||
-          e.name.toLowerCase().includes(query) ||
-          e.material.toLowerCase().includes(query)
-        );
-      }
-
-      entries.sort((a, b) => {
-        if (sortMode === 'weight_desc') return b.weight - a.weight;
-        if (sortMode === 'weight_asc') return a.weight - b.weight;
-        if (sortMode === 'name') return a.name.localeCompare(b.name);
-        return a.code.localeCompare(b.code);
-      });
-
-      if (entries.length === 0) {
-        listEl.innerHTML = '';
-        emptyEl.classList.remove('hidden');
-        return;
-      }
-
-      emptyEl.classList.add('hidden');
-      listEl.innerHTML = entries.map(item => {
-        const isZero = item.weight === 0;
-        const currentSpoolFill = isZero ? 0 : (item.weight % 1000 === 0 ? 100 : Math.round((item.weight % 1000) / 10));
-        const lightSwatch = isLightColor(item.hex);
-
-        return `
-          <div class="bg-bambu-card border ${isZero ? 'border-red-500/40 bg-red-950/10' : 'border-bambu-border'} rounded-2xl p-4 space-y-3.5 transition">
-            <div class="flex items-start justify-between gap-3">
-              <div class="flex items-center gap-3 min-w-0">
-                <div class="w-12 h-12 rounded-2xl shrink-0 border-2 ${lightSwatch ? 'border-gray-500' : 'border-white/15'} shadow-md flex items-center justify-center" style="background-color: ${item.hex};">
-                  <div class="w-4 h-4 rounded-full bg-bambu-dark/80 border border-white/20"></div>
-                </div>
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="font-mono text-xs font-bold px-2 py-0.5 rounded-md bg-bambu-elevated text-bambu-green border border-bambu-border">#${item.code}</span>
-                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-bambu-elevated text-gray-300">${item.material}</span>
-                    ${isZero ? '<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-red-500/20 text-red-400 border border-red-500/30">Épuisé</span>' : ''}
-                  </div>
-                  <h3 class="text-base font-bold text-white truncate mt-1">${item.name}</h3>
-                  <p class="text-xs text-gray-400">${formatSpoolDetails(item.weight)}</p>
-                </div>
-              </div>
-
-              <button onclick="openWeightModal('${item.code}')" class="text-right shrink-0 group active:scale-95 transition" title="Ajuster le poids exact">
-                <div class="text-lg sm:text-xl font-extrabold font-mono ${isZero ? 'text-red-400' : 'text-white'} group-hover:text-bambu-green transition">
-                  ${item.weight.toLocaleString('fr-FR')} <span class="text-xs font-normal text-gray-400">g</span>
-                </div>
-                <span class="text-[11px] text-bambu-green underline">Ajuster</span>
-              </button>
-            </div>
-
-            <div class="w-full h-2.5 bg-bambu-dark rounded-full overflow-hidden border border-bambu-border/80">
-              <div class="h-full rounded-full transition-all duration-300" style="width: ${currentSpoolFill}%; background-color: ${isZero ? '#EF4444' : item.hex};"></div>
-            </div>
-
-            <div class="grid grid-cols-5 gap-1.5 pt-0.5">
-              <button onclick="adjustStockWeight('${item.code}', -25)" ${isZero ? 'disabled' : ''} class="min-h-[44px] py-2 px-1 rounded-xl bg-bambu-elevated hover:bg-gray-800 disabled:opacity-35 border border-bambu-border text-xs font-mono font-bold text-rose-300 active:scale-95 transition">
-                -25g
-              </button>
-              <button onclick="adjustStockWeight('${item.code}', 25)" class="min-h-[44px] py-2 px-1 rounded-xl bg-bambu-elevated hover:bg-gray-800 border border-bambu-border text-xs font-mono font-bold text-emerald-300 active:scale-95 transition">
-                +25g
-              </button>
-              <button onclick="adjustStockWeight('${item.code}', -1000)" ${item.weight < 1000 ? 'disabled' : ''} class="min-h-[44px] py-2 px-1 rounded-xl bg-bambu-elevated hover:bg-gray-800 disabled:opacity-35 border border-bambu-border text-[11px] font-semibold text-rose-300 active:scale-95 transition">
-                -1 bob.
-              </button>
-              <button onclick="adjustStockWeight('${item.code}', 1000)" class="min-h-[44px] py-2 px-1 rounded-xl bg-bambu-green/15 hover:bg-bambu-green/25 border border-bambu-green/40 text-[11px] font-bold text-bambu-green active:scale-95 transition">
-                +1 bob.
-              </button>
-              <button onclick="removeStockReference('${item.code}')" title="Supprimer la référence" class="min-h-[44px] py-2 px-1 rounded-xl bg-bambu-dark hover:bg-red-950/50 border border-bambu-border text-gray-400 hover:text-red-400 flex items-center justify-center active:scale-95 transition">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                </svg>
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function adjustStockWeight(code, deltaGrams) {
-      if (!stock[code]) return;
-      const current = Number(stock[code].weight || 0);
-      const nextWeight = Math.max(0, current + deltaGrams);
-      stock[code].weight = nextWeight;
-      stock[code].updatedAt = Date.now();
-      saveStock();
-
-      const label = stock[code].customName || catalog[code]?.name || code;
-      const sign = deltaGrams > 0 ? `+${deltaGrams}` : `${deltaGrams}`;
-      showToast(`${label} (#${code}) : ${sign} g → ${nextWeight} g`, deltaGrams > 0 ? 'success' : 'info');
-    }
-
-    function removeStockReference(code) {
-      delete stock[code];
-      saveStock();
-      showToast(`Référence #${code} retirée de la liste.`, 'info');
-    }
-
-    // =========================================================
-    // MODALE D'AJUSTEMENT PRÉCIS DU POIDS
-    // =========================================================
-    function openWeightModal(code) {
-      activeModalCode = code;
-      const item = stock[code];
-      const cat = catalog[code] || {};
-      const name = item?.customName || cat.name || code;
-      const hex = item?.customHex || cat.hex || '#6B7280';
-
-      document.getElementById('modal-swatch').style.backgroundColor = hex;
-      document.getElementById('modal-title').textContent = `#${code} - ${name}`;
-      document.getElementById('modal-current').textContent = `Stock actuel : ${item.weight} g`;
-      setModalMode('sub');
-      document.getElementById('weight-modal').classList.remove('hidden');
-    }
-
-    function closeWeightModal() {
-      document.getElementById('weight-modal').classList.add('hidden');
-      activeModalCode = null;
-    }
-
-    function setModalMode(mode) {
-      activeModalMode = mode;
-      const subBtn = document.getElementById('mode-sub-btn');
-      const setBtn = document.getElementById('mode-set-btn');
-      const label = document.getElementById('modal-input-label');
-      const input = document.getElementById('modal-weight-input');
-
-      if (mode === 'sub') {
-        subBtn.className = 'min-h-[38px] py-2 rounded-lg text-xs font-bold bg-bambu-green text-white transition';
-        setBtn.className = 'min-h-[38px] py-2 rounded-lg text-xs font-semibold text-gray-400 transition';
-        label.textContent = "Poids consommé par l'impression (g) :";
-        input.value = 50;
-      } else {
-        setBtn.className = 'min-h-[38px] py-2 rounded-lg text-xs font-bold bg-bambu-green text-white transition';
-        subBtn.className = 'min-h-[38px] py-2 rounded-lg text-xs font-semibold text-gray-400 transition';
-        label.textContent = 'Nouveau poids total restant en stock (g) :';
-        input.value = stock[activeModalCode]?.weight || 0;
-      }
-    }
-
-    function applyModalPreset(val) {
-      document.getElementById('modal-weight-input').value = val;
-    }
-
-    function confirmModalWeight() {
-      if (!activeModalCode || !stock[activeModalCode]) return;
-      const val = Math.max(0, Math.round(Number(document.getElementById('modal-weight-input').value) || 0));
-      const current = Number(stock[activeModalCode].weight || 0);
-
-      if (activeModalMode === 'sub') {
-        stock[activeModalCode].weight = Math.max(0, current - val);
-        showToast(`-${val} g soustraits (${stock[activeModalCode].weight} g restants)`, 'info');
-      } else {
-        stock[activeModalCode].weight = val;
-        showToast(`Stock mis à jour à ${val} g`, 'success');
-      }
-
-      stock[activeModalCode].updatedAt = Date.now();
-      saveStock();
-      closeWeightModal();
-    }
-
-    // =========================================================
-    // SCANNER CAMÉRA & RECONNAISSANCE GEMINI 3.5 FLASH-LITE
+    // CAMÉRA & RECONNAISSANCE IA D'ÉTIQUETTES BAMBU LAB
     // =========================================================
     async function startCamera() {
       const video = document.getElementById('camera-video');
-      const overlay = document.getElementById('camera-overlay');
-      const placeholder = document.getElementById('camera-placeholder');
       const preview = document.getElementById('captured-preview');
+      const placeholder = document.getElementById('camera-placeholder');
+      const overlay = document.getElementById('camera-overlay');
       const btnStart = document.getElementById('btn-start-camera');
       const btnCapture = document.getElementById('btn-capture-photo');
 
@@ -1109,15 +985,13 @@
 
         video.srcObject = mediaStream;
         video.classList.remove('hidden');
-        overlay.classList.remove('hidden');
-        placeholder.classList.add('hidden');
         preview.classList.add('hidden');
+        placeholder.classList.add('hidden');
+        overlay.classList.remove('hidden');
         btnStart.classList.add('hidden');
         btnCapture.classList.remove('hidden');
-        document.getElementById('scan-result-card').classList.add('hidden');
       } catch (err) {
-        console.error('Erreur caméra:', err);
-        showToast('Caméra en direct bloquée. Utilisez le bouton vert "Prendre une photo".', 'error');
+        showToast('Caméra en direct indisponible. Utilisez « Prendre une photo ».', 'error');
       }
     }
 
@@ -1131,69 +1005,68 @@
       const btnStart = document.getElementById('btn-start-camera');
       const btnCapture = document.getElementById('btn-capture-photo');
 
-      if (video) video.classList.add('hidden');
+      if (video) {
+        video.srcObject = null;
+        video.classList.add('hidden');
+      }
       if (overlay) overlay.classList.add('hidden');
       if (btnStart) btnStart.classList.remove('hidden');
       if (btnCapture) btnCapture.classList.add('hidden');
     }
 
-    function resetScannerUI() {
-      document.getElementById('scan-result-card').classList.add('hidden');
-      document.getElementById('captured-preview').classList.add('hidden');
-      document.getElementById('camera-placeholder').classList.remove('hidden');
-    }
+    function captureAndAnalyze() {
+      const video = document.getElementById('camera-video');
+      if (!video || video.readyState < 2) {
+        showToast('Flux caméra non prêt.', 'error');
+        return;
+      }
 
-    function resizeToJpegBase64(sourceEl, sourceW, sourceH) {
       const canvas = document.getElementById('capture-canvas');
-      const maxDim = 1280;
-      let w = sourceW;
-      let h = sourceH;
+      const maxDim = 1024;
+      let w = video.videoWidth;
+      let h = video.videoHeight;
       if (w > maxDim || h > maxDim) {
-        if (w > h) {
-          h = Math.round((h * maxDim) / w);
-          w = maxDim;
-        } else {
-          w = Math.round((w * maxDim) / h);
-          h = maxDim;
-        }
+        const ratio = Math.min(maxDim / w, maxDim / h);
+        w = Math.round(w * ratio);
+        h = Math.round(h * ratio);
       }
       canvas.width = w;
       canvas.height = h;
-      canvas.getContext('2d').drawImage(sourceEl, 0, 0, w, h);
-      return canvas.toDataURL('image/jpeg', 0.85);
-    }
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, w, h);
 
-    async function captureAndAnalyze() {
-      const video = document.getElementById('camera-video');
-      if (!video.videoWidth) return;
-
-      const dataUrl = resizeToJpegBase64(video, video.videoWidth, video.videoHeight);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
       stopCamera();
-
-      const preview = document.getElementById('captured-preview');
-      preview.src = dataUrl;
-      preview.classList.remove('hidden');
-      document.getElementById('camera-placeholder').classList.add('hidden');
-
-      await analyzeLabelWithGemini(dataUrl.split(',')[1], 'image/jpeg');
+      displayCapturedImage(dataUrl);
+      analyzeLabelWithGemini(dataUrl);
     }
 
     function handleFileUpload(event) {
       const file = event.target.files?.[0];
       if (!file) return;
 
-      stopCamera();
       const reader = new FileReader();
       reader.onload = (e) => {
         const img = new Image();
-        img.onload = async () => {
-          const dataUrl = resizeToJpegBase64(img, img.width, img.height);
-          const preview = document.getElementById('captured-preview');
-          preview.src = dataUrl;
-          preview.classList.remove('hidden');
-          document.getElementById('camera-placeholder').classList.add('hidden');
+        img.onload = () => {
+          const canvas = document.getElementById('capture-canvas');
+          const maxDim = 1024;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            const ratio = Math.min(maxDim / w, maxDim / h);
+            w = Math.round(w * ratio);
+            h = Math.round(h * ratio);
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
 
-          await analyzeLabelWithGemini(dataUrl.split(',')[1], 'image/jpeg');
+          const resizedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          stopCamera();
+          displayCapturedImage(resizedDataUrl);
+          analyzeLabelWithGemini(resizedDataUrl);
         };
         img.src = e.target.result;
       };
@@ -1201,32 +1074,50 @@
       event.target.value = '';
     }
 
-    async function analyzeLabelWithGemini(base64Image, mimeType) {
-      const cleanKey = getCleanApiKey();
-      if (!cleanKey) {
-        showToast('Veuillez configurer votre clé API Gemini dans Réglages.', 'error');
+    function displayCapturedImage(dataUrl) {
+      const preview = document.getElementById('captured-preview');
+      const placeholder = document.getElementById('camera-placeholder');
+      preview.src = dataUrl;
+      preview.classList.remove('hidden');
+      placeholder.classList.add('hidden');
+    }
+
+    function resetScannerUI() {
+      stopCamera();
+      document.getElementById('captured-preview').classList.add('hidden');
+      document.getElementById('camera-placeholder').classList.remove('hidden');
+      document.getElementById('scan-result-card').classList.add('hidden');
+    }
+
+    async function analyzeLabelWithGemini(dataUrl) {
+      const apiKey = getCleanApiKey();
+      if (!apiKey) {
+        showToast('Configurez votre clé API Gemini dans Réglages.', 'error');
         switchTab('settings');
         return;
       }
 
-      const loadingOverlay = document.getElementById('ai-loading-overlay');
-      loadingOverlay.classList.remove('hidden');
-
-      const prompt = `Analyse cette étiquette de bobine de filament d'impression 3D Bambu Lab.
-Extrais uniquement les informations suivantes au format JSON strict (sans markdown) :
-{
-  "filament_code": "code à 5 chiffres à côté de Filament Code, ex: 10402",
-  "material": "matériau complet écrit sur l'étiquette, ex: PLA Basic, PLA Matte, PETG HF ou PETG",
-  "color_name": "nom anglais de la couleur sous la pastille, ex: Sunflower Yellow",
-  "weight_g": 1000
-}`;
+      const loader = document.getElementById('ai-loading-overlay');
+      const resultCard = document.getElementById('scan-result-card');
+      loader.classList.remove('hidden');
+      resultCard.classList.add('hidden');
 
       try {
+        const base64Image = dataUrl.split(',')[1];
+        const prompt = `Analyse cette étiquette de filament d'impression 3D Bambu Lab.
+Extrais exactement :
+1. "code" : le code numérique à 5 chiffres indiqué à côté de "Filament Code" (exemple : "10402").
+2. "color_name" : le nom exact en anglais de la couleur écrit sous la pastille ronde (exemple : "Sunflower Yellow" ou "Mistletoe Green").
+3. "material" : le type de matériau inscrit sur l'étiquette (exemple : "PLA Basic", "PLA Matte", "PETG HF", "ABS").
+4. "hex" : une estimation hexadécimale de la couleur visible sur la pastille (exemple : "#FEC600").
+
+Réponds uniquement en JSON valide avec ces 4 clés : code, color_name, material, hex.`;
+
         const response = await fetch(GEMINI_ENDPOINT, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'x-goog-api-key': cleanKey
+            'x-goog-api-key': apiKey
           },
           body: JSON.stringify({
             contents: [{
@@ -1234,7 +1125,7 @@ Extrais uniquement les informations suivantes au format JSON strict (sans markdo
                 { text: prompt },
                 {
                   inline_data: {
-                    mime_type: mimeType,
+                    mime_type: 'image/jpeg',
                     data: base64Image
                   }
                 }
@@ -1247,42 +1138,98 @@ Extrais uniquement les informations suivantes au format JSON strict (sans markdo
           })
         });
 
-        const data = await response.json();
+        const payload = await response.json();
         if (!response.ok) {
-          throw new Error(data?.error?.message || `Erreur API (${response.status})`);
+          throw new Error(payload?.error?.message || `Erreur API (${response.status})`);
         }
 
-        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const rawText = payload?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
         const cleanedJson = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
-        const parsed = JSON.parse(cleanedJson);
+        const extracted = JSON.parse(cleanedJson);
 
-        let code = String(parsed.filament_code || '').replace(/\D/g, '').slice(0, 5);
-        // Recherche approximative si le code exact n'est pas lu mais que le nom correspond
-        if ((!code || !catalog[code]) && parsed.color_name) {
-          const matchedCode = findCodeByFuzzyName(parsed.color_name, parsed.material);
-          if (matchedCode) code = matchedCode;
+        let detectedCode = String(extracted.code || '').replace(/\D/g, '').slice(0, 6);
+        let detectedName = String(extracted.color_name || '').trim();
+        let detectedMat = String(extracted.material || 'PLA').trim();
+        let detectedHex = String(extracted.hex || '#00AE42').trim();
+
+        if (!detectedCode && detectedName) {
+          detectedCode = findCodeByFuzzyName(detectedName, detectedMat) || '';
         }
 
-        if (!code || code.length < 4) {
-          throw new Error('Code filament illisible sur la photo. Rapprochez-vous de l’étiquette.');
-        }
+        const catalogMatch = catalog[detectedCode];
+        const finalCode = detectedCode || '00000';
+        const finalName = catalogMatch ? catalogMatch.name : (detectedName || 'Couleur détectée');
+        const finalMat = catalogMatch ? catalogMatch.material : detectedMat;
+        scannedSwatchHex = catalogMatch ? catalogMatch.hex : (/^#[0-9A-Fa-f]{6}$/.test(detectedHex) ? detectedHex : '#00AE42');
 
-        displayScanResult(code, parsed.color_name, parsed.material, parsed.weight_g);
+        document.getElementById('scan-edit-code').value = finalCode;
+        document.getElementById('scan-edit-material').value = finalMat;
+        document.getElementById('scan-edit-name').value = finalName;
+        document.getElementById('scan-res-swatch').style.backgroundColor = scannedSwatchHex;
+        document.getElementById('scan-add-weight').value = 1000;
+
+        const existingWeight = stock[finalCode]?.weight || 0;
+        document.getElementById('scan-res-sub').textContent = `Stock actuel pour #${finalCode} : ${existingWeight} g (${(existingWeight / 1000).toFixed(2)} bobine)`;
+
+        resultCard.classList.remove('hidden');
+        showToast(`Étiquette lue : #${finalCode} ${finalName}`, 'success');
       } catch (err) {
-        console.error('Erreur Gemini Vision:', err);
-        showToast(err.message || "Erreur lors de l'analyse de l'étiquette.", 'error');
+        showToast(`Erreur lecture IA : ${err.message}`, 'error');
       } finally {
-        loadingOverlay.classList.add('hidden');
+        loader.classList.add('hidden');
       }
+    }
+
+    function onScanEditCodeChange() {
+      const code = document.getElementById('scan-edit-code').value.trim();
+      if (catalog[code]) {
+        document.getElementById('scan-edit-name').value = catalog[code].name;
+        document.getElementById('scan-edit-material').value = catalog[code].material;
+        scannedSwatchHex = catalog[code].hex;
+        document.getElementById('scan-res-swatch').style.backgroundColor = scannedSwatchHex;
+      }
+      const existingWeight = stock[code]?.weight || 0;
+      document.getElementById('scan-res-sub').textContent = `Stock actuel pour #${code || '?'} : ${existingWeight} g`;
+    }
+
+    function setScanWeight(grams) {
+      document.getElementById('scan-add-weight').value = grams;
+    }
+
+    function confirmAddScannedFilament() {
+      const code = document.getElementById('scan-edit-code').value.trim() || '00000';
+      const name = document.getElementById('scan-edit-name').value.trim() || 'Filament Bambu';
+      const material = document.getElementById('scan-edit-material').value.trim() || 'PLA';
+      const grams = parseInt(document.getElementById('scan-add-weight').value, 10) || 0;
+
+      if (grams <= 0) {
+        showToast('Veuillez indiquer un poids supérieur à 0 g.', 'error');
+        return;
+      }
+
+      addStockEntry(code, grams, {
+        name,
+        material,
+        hex: scannedSwatchHex
+      });
+
+      resetScannerUI();
+      switchTab('stock');
+      showToast(`+${grams} g ajoutés (#${code} ${name})`, 'success');
     }
 
     function findCodeByFuzzyName(colorName, material) {
       const targetName = String(colorName || '').trim().toLowerCase();
-      const targetMat = String(material || '').toUpperCase().includes('PETG') ? 'PETG' : 'PLA';
+      const targetMat = String(material || '').toUpperCase();
       if (!targetName) return null;
 
       for (const [code, info] of Object.entries(catalog)) {
-        if (info.name.toLowerCase() === targetName && info.material.toUpperCase().includes(targetMat)) {
+        if (info.name.toLowerCase() === targetName && targetMat.includes(info.material.toUpperCase())) {
+          return code;
+        }
+      }
+      for (const [code, info] of Object.entries(catalog)) {
+        if (info.name.toLowerCase() === targetName) {
           return code;
         }
       }
@@ -1294,120 +1241,60 @@ Extrais uniquement les informations suivantes au format JSON strict (sans markdo
       return null;
     }
 
-    function displayScanResult(code, aiColorName, aiMaterial, aiWeight) {
-      const catEntry = catalog[code];
-      const finalName = catEntry ? catEntry.name : (aiColorName || `Couleur ${code}`);
-      const finalHex = catEntry ? catEntry.hex : '#00AE42';
-      const finalMaterial = aiMaterial || (catEntry ? catEntry.material : 'PLA');
-      const weightGrams = Number(aiWeight) > 0 ? Number(aiWeight) : 1000;
-
-      scannedSwatchHex = finalHex;
-      const existingWeight = stock[code]?.weight || 0;
-
-      document.getElementById('scan-res-swatch').style.backgroundColor = finalHex;
-      document.getElementById('scan-edit-code').value = code;
-      document.getElementById('scan-edit-material').value = finalMaterial;
-      document.getElementById('scan-edit-name').value = finalName;
-      document.getElementById('scan-res-sub').textContent = `Stock actuel : ${existingWeight} g (${(existingWeight / 1000).toFixed(2)} bob.)`;
-      document.getElementById('scan-add-weight').value = weightGrams;
-
-      document.getElementById('scan-result-card').classList.remove('hidden');
-      showToast(`Code #${code} (${finalName}) détecté !`, 'success');
-    }
-
-    function onScanEditCodeChange() {
-      const code = document.getElementById('scan-edit-code').value.trim();
-      const catEntry = catalog[code];
-      if (catEntry) {
-        scannedSwatchHex = catEntry.hex;
-        document.getElementById('scan-res-swatch').style.backgroundColor = catEntry.hex;
-        document.getElementById('scan-edit-name').value = catEntry.name;
-        document.getElementById('scan-edit-material').value = catEntry.material;
-      }
-      const existingWeight = stock[code]?.weight || 0;
-      document.getElementById('scan-res-sub').textContent = `Stock actuel : ${existingWeight} g (${(existingWeight / 1000).toFixed(2)} bob.)`;
-    }
-
-    function setScanWeight(val) {
-      document.getElementById('scan-add-weight').value = val;
-    }
-
-    function confirmAddScannedFilament() {
-      const code = document.getElementById('scan-edit-code').value.trim();
-      const name = document.getElementById('scan-edit-name').value.trim() || `Couleur ${code}`;
-      const material = document.getElementById('scan-edit-material').value.trim() || 'PLA';
-      const addGrams = Math.max(25, Math.round(Number(document.getElementById('scan-add-weight').value) || 1000));
-
-      if (!code) {
-        showToast('Veuillez indiquer un code filament valide.', 'error');
-        return;
-      }
-
-      const hex = catalog[code]?.hex || scannedSwatchHex || '#00AE42';
-      if (!stock[code]) {
-        stock[code] = {
-          weight: 0,
-          customName: name,
-          customHex: hex,
-          customMaterial: material,
-          updatedAt: Date.now()
-        };
-      } else {
-        stock[code].customName = name;
-        stock[code].customMaterial = material;
-      }
-
-      stock[code].weight += addGrams;
-      stock[code].updatedAt = Date.now();
-      saveStock();
-
-      showToast(`+${addGrams} g de ${name} (#${code}) ajoutés !`, 'success');
-      document.getElementById('scan-result-card').classList.add('hidden');
-      switchTab('stock');
-    }
-
     // =========================================================
-    // AJOUT MANUEL DE BOBINE
+    // AJOUT MANUEL DEPUIS LE CATALOGUE
     // =========================================================
     function populateManualSelect(filterText = '') {
       const select = document.getElementById('manual-filament-select');
+      if (!select) return;
       const query = filterText.trim().toLowerCase();
-      const codes = Object.keys(catalog).sort();
 
-      const filtered = codes.filter(code => {
-        const item = catalog[code];
-        return (
-          code.toLowerCase().includes(query) ||
-          item.name.toLowerCase().includes(query) ||
-          item.material.toLowerCase().includes(query)
-        );
+      const entries = Object.entries(catalog)
+        .filter(([code, info]) => {
+          if (!query) return true;
+          return (
+            code.toLowerCase().includes(query) ||
+            info.name.toLowerCase().includes(query) ||
+            info.material.toLowerCase().includes(query)
+          );
+        })
+        .sort((a, b) => a[0].localeCompare(b[0]));
+
+      select.innerHTML = '';
+      entries.forEach(([code, info]) => {
+        const opt = document.createElement('option');
+        opt.value = code;
+        opt.textContent = `#${code} — ${info.name} (${info.material})`;
+        select.appendChild(opt);
       });
 
-      select.innerHTML = filtered.map(code => {
-        const item = catalog[code];
-        return `<option value="${code}">#${code} — ${item.name} (${item.material})</option>`;
-      }).join('');
+      if (entries.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'Aucune référence correspondante';
+        select.appendChild(opt);
+      }
 
       updateManualPreview();
     }
 
     function filterManualCatalog() {
-      const val = document.getElementById('manual-code-search').value;
-      populateManualSelect(val);
+      const q = document.getElementById('manual-code-search').value;
+      populateManualSelect(q);
     }
 
     function updateManualPreview() {
       const code = document.getElementById('manual-filament-select').value;
-      const item = catalog[code];
-      if (!item) return;
+      const info = catalog[code];
+      if (!info) return;
 
-      document.getElementById('manual-swatch').style.backgroundColor = item.hex;
+      document.getElementById('manual-swatch').style.backgroundColor = info.hex;
       document.getElementById('manual-code-badge').textContent = `#${code}`;
-      document.getElementById('manual-mat-badge').textContent = item.material;
-      document.getElementById('manual-name-label').textContent = item.name;
+      document.getElementById('manual-mat-badge').textContent = info.material;
+      document.getElementById('manual-name-label').textContent = info.name;
 
-      const currentW = stock[code]?.weight || 0;
-      document.getElementById('manual-current-stock').textContent = `En stock : ${currentW} g (${(currentW / 1000).toFixed(2)} bob.)`;
+      const currentGrams = stock[code]?.weight || 0;
+      document.getElementById('manual-current-stock').textContent = `En stock : ${currentGrams} g (${(currentGrams / 1000).toFixed(2)} bobine)`;
     }
 
     function setManualWeight(grams) {
@@ -1416,71 +1303,526 @@ Extrais uniquement les informations suivantes au format JSON strict (sans markdo
 
     function addManualFilament() {
       const code = document.getElementById('manual-filament-select').value;
-      const item = catalog[code];
-      if (!code || !item) return;
-
-      const addGrams = Math.max(25, Math.round(Number(document.getElementById('manual-weight-input').value) || 1000));
-      if (!stock[code]) {
-        stock[code] = {
-          weight: 0,
-          customName: item.name,
-          customHex: item.hex,
-          customMaterial: item.material,
-          updatedAt: Date.now()
-        };
+      const grams = parseInt(document.getElementById('manual-weight-input').value, 10) || 0;
+      if (!code || !catalog[code]) {
+        showToast('Sélectionnez une référence valide.', 'error');
+        return;
       }
-      stock[code].weight += addGrams;
-      stock[code].updatedAt = Date.now();
-      saveStock();
+      if (grams <= 0) {
+        showToast('Indiquez un poids supérieur à 0 g.', 'error');
+        return;
+      }
 
-      showToast(`+${addGrams} g de ${item.name} (#${code}) ajoutés !`, 'success');
+      addStockEntry(code, grams);
+      updateManualPreview();
       switchTab('stock');
+      showToast(`+${grams} g ajoutés (#${code} ${catalog[code].name})`, 'success');
     }
 
     // =========================================================
-    // IMPORT / EXPORT JSON (STOCK & CATALOGUE COULEURS)
+    // CRÉATION & AJOUT DIRECT (STOCK + CATALOGUE JSON)
     // =========================================================
-    function exportStockJson() {
-      const payload = {
-        app: 'BambuStock AI',
-        exportedAt: new Date().toISOString(),
-        stock
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    function syncDirectColorFromPicker(hexValue) {
+      document.getElementById('direct-hex-text').value = hexValue.toUpperCase();
+    }
+
+    function syncDirectColorFromText(textValue) {
+      const cleaned = textValue.trim();
+      if (/^#[0-9A-Fa-f]{6}$/.test(cleaned)) {
+        document.getElementById('direct-color-picker').value = cleaned;
+      }
+    }
+
+    function onDirectCodeInput() {
+      const code = document.getElementById('direct-code').value.trim();
+      if (catalog[code]) {
+        document.getElementById('direct-name').value = catalog[code].name;
+        document.getElementById('direct-material').value = catalog[code].material;
+        document.getElementById('direct-hex-text').value = catalog[code].hex.toUpperCase();
+        if (/^#[0-9A-Fa-f]{6}$/.test(catalog[code].hex)) {
+          document.getElementById('direct-color-picker').value = catalog[code].hex;
+        }
+      }
+    }
+
+    function addDirectNewFilament(event) {
+      event.preventDefault();
+      const code = document.getElementById('direct-code').value.trim().replace(/\s+/g, '');
+      const name = document.getElementById('direct-name').value.trim();
+      const material = document.getElementById('direct-material').value.trim() || 'PLA';
+      const grams = parseInt(document.getElementById('direct-weight').value, 10) || 0;
+      let hex = document.getElementById('direct-hex-text').value.trim().toUpperCase();
+
+      if (!hex.startsWith('#')) hex = '#' + hex;
+      if (!/^#[0-9A-Fa-f]{6}$/.test(hex)) {
+        hex = document.getElementById('direct-color-picker').value.toUpperCase();
+      }
+
+      if (!code || !name || grams <= 0) {
+        showToast('Veuillez remplir le code, le nom et un poids valide.', 'error');
+        return;
+      }
+
+      // 1. Mise à jour du catalogue JSON en mémoire et dans localStorage
+      catalog[code] = { name, hex, material };
+      localStorage.setItem(STORAGE_KEYS.CUSTOM_CATALOG, JSON.stringify(catalog));
+      updateCatalogBadge(`Personnalisé (${Object.keys(catalog).length})`);
+      populateManualSelect();
+      renderCatalogEditorList();
+
+      // 2. Ajout au stock (avec mise à jour des métadonnées si la référence existait déjà)
+      if (stock[code]) {
+        stock[code].customName = name;
+        stock[code].customHex = hex;
+        stock[code].customMaterial = material;
+      }
+      addStockEntry(code, grams, { name, hex, material });
+
+      // 3. Téléchargement automatique du fichier couleur.json si la case est cochée
+      if (document.getElementById('direct-auto-download').checked) {
+        exportCatalogJson();
+      }
+
+      // 4. Réinitialisation du formulaire et retour à l'inventaire
+      document.getElementById('direct-code').value = '';
+      document.getElementById('direct-name').value = '';
+      document.getElementById('direct-weight').value = 1000;
+
+      switchTab('stock');
+      showToast(`#${code} (${name}) enregistré dans le catalogue et +${grams} g ajoutés !`, 'success');
+    }
+
+    // =========================================================
+    // OPÉRATIONS SUR LE STOCK (+25g / -25g / +1 bobine / -1 bobine)
+    // =========================================================
+    function addStockEntry(code, deltaGrams, customMeta = null) {
+      if (!stock[code]) {
+        const base = catalog[code] || customMeta || { name: 'Inconnu', hex: '#888888', material: 'PLA' };
+        stock[code] = {
+          code,
+          weight: 0,
+          customName: base.name,
+          customHex: base.hex,
+          customMaterial: base.material,
+          updatedAt: Date.now()
+        };
+      }
+      stock[code].weight = Math.max(0, (stock[code].weight || 0) + deltaGrams);
+      stock[code].updatedAt = Date.now();
+      saveStock();
+    }
+
+    function adjustStockWeight(code, deltaGrams) {
+      if (!stock[code]) return;
+      const newWeight = Math.max(0, stock[code].weight + deltaGrams);
+      const diff = newWeight - stock[code].weight;
+      stock[code].weight = newWeight;
+      stock[code].updatedAt = Date.now();
+      saveStock();
+
+      if (diff !== 0) {
+        const sign = diff > 0 ? '+' : '';
+        showToast(`#${code} : ${sign}${diff} g (reste ${newWeight} g)`, 'info');
+      }
+    }
+
+    function removeStockReference(code) {
+      if (!stock[code]) return;
+      const label = getFilamentMeta(code).name;
+      delete stock[code];
+      saveStock();
+      showToast(`Référence #${code} (${label}) retirée du stock.`, 'info');
+    }
+
+    function getFilamentMeta(code) {
+      if (catalog[code]) return catalog[code];
+      if (stock[code]) {
+        return {
+          name: stock[code].customName || `Réf #${code}`,
+          hex: stock[code].customHex || '#6B7280',
+          material: stock[code].customMaterial || 'PLA'
+        };
+      }
+      return { name: `Réf #${code}`, hex: '#6B7280', material: 'PLA' };
+    }
+
+    // =========================================================
+    // RENDU DE L'INVENTAIRE
+    // =========================================================
+    function setMaterialFilter(mat) {
+      currentMaterialFilter = mat;
+      document.querySelectorAll('.mat-filter-btn').forEach(btn => {
+        if (btn.dataset.mat === mat) {
+          btn.className = 'mat-filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-bambu-green text-white transition';
+        } else {
+          btn.className = 'mat-filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-bambu-elevated text-gray-300 border border-bambu-border transition';
+        }
+      });
+      renderStock();
+    }
+
+    function clearSearch() {
+      document.getElementById('search-input').value = '';
+      renderStock();
+    }
+
+    function renderStock() {
+      const listEl = document.getElementById('stock-list');
+      const emptyEl = document.getElementById('empty-stock-state');
+      const searchInput = document.getElementById('search-input');
+      const clearBtn = document.getElementById('clear-search-btn');
+      const sortBy = document.getElementById('sort-select').value;
+
+      const query = searchInput.value.trim().toLowerCase();
+      if (query) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+
+      const allCodes = Object.keys(stock);
+      let totalGrams = 0;
+      allCodes.forEach(c => {
+        totalGrams += stock[c].weight || 0;
+      });
+      const totalSpools = (totalGrams / 1000).toFixed(2);
+
+      document.getElementById('header-summary').textContent = `${totalSpools} bobines • ${totalGrams.toLocaleString('fr-FR')} g en stock`;
+      document.getElementById('stat-total-weight').textContent = `${totalGrams.toLocaleString('fr-FR')} g`;
+      document.getElementById('stat-total-spools').textContent = `${totalSpools} bob.`;
+      document.getElementById('stat-total-refs').textContent = allCodes.length;
+
+      let items = allCodes.map(code => {
+        const meta = getFilamentMeta(code);
+        return {
+          code,
+          weight: stock[code].weight || 0,
+          name: meta.name,
+          hex: meta.hex,
+          material: meta.material
+        };
+      });
+
+      if (currentMaterialFilter !== 'ALL') {
+        items = items.filter(item => item.material.toUpperCase().includes(currentMaterialFilter));
+      }
+      if (query) {
+        items = items.filter(item =>
+          item.code.toLowerCase().includes(query) ||
+          item.name.toLowerCase().includes(query) ||
+          item.material.toLowerCase().includes(query)
+        );
+      }
+
+      items.sort((a, b) => {
+        if (sortBy === 'weight_desc') return b.weight - a.weight;
+        if (sortBy === 'weight_asc') return a.weight - b.weight;
+        if (sortBy === 'name') return a.name.localeCompare(b.name);
+        return a.code.localeCompare(b.code);
+      });
+
+      if (items.length === 0) {
+        listEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+
+      listEl.innerHTML = items.map(item => {
+        const spoolsExact = (item.weight / 1000).toFixed(2);
+        const remainder = item.weight % 1000;
+        const barPercent = item.weight === 0 ? 0 : (remainder === 0 ? 100 : Math.round((remainder / 1000) * 100));
+        const isLow = item.weight > 0 && item.weight <= 200;
+        const isEmpty = item.weight === 0;
+
+        return `
+          <article class="bg-bambu-card border ${isEmpty ? 'border-red-900/50 opacity-80' : (isLow ? 'border-amber-500/40' : 'border-bambu-border')} rounded-2xl p-3.5 space-y-3 shadow-sm">
+            <!-- Ligne supérieure : Pastille + Infos + Poids -->
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-12 h-12 rounded-2xl border-2 border-white/20 shadow-inner shrink-0 flex items-center justify-center" style="background-color: ${item.hex};">
+                  ${isEmpty ? '<span class="bg-black/75 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">0g</span>' : ''}
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-mono text-xs font-bold text-bambu-green">#${item.code}</span>
+                    <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-bambu-elevated text-gray-300 border border-bambu-border">${item.material}</span>
+                    ${isLow ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">Stock bas</span>' : ''}
+                  </div>
+                  <h3 class="text-sm sm:text-base font-bold text-white truncate mt-0.5">${item.name}</h3>
+                </div>
+              </div>
+
+              <div class="text-right shrink-0">
+                <div class="text-base sm:text-lg font-extrabold font-mono text-white">${item.weight} <span class="text-xs font-normal text-gray-400">g</span></div>
+                <div class="text-xs font-mono text-bambu-green font-semibold">${spoolsExact} bob.</div>
+              </div>
+            </div>
+
+            <!-- Jauge visuelle -->
+            <div class="w-full h-2 bg-bambu-dark rounded-full overflow-hidden border border-bambu-border/60">
+              <div class="h-full rounded-full transition-all duration-300 ${isEmpty ? 'bg-red-500' : (isLow ? 'bg-amber-400' : 'bg-bambu-green')}" style="width: ${barPercent}%;"></div>
+            </div>
+
+            <!-- Barre d'actions tactiles (-1 bob, -25g, +25g, +1 bob, Ajuster, Suppr) -->
+            <div class="grid grid-cols-6 gap-1.5 pt-0.5">
+              <button onclick="adjustStockWeight('${item.code}', -1000)" title="Retirer 1 bobine (-1000g)" class="min-h-[42px] rounded-xl bg-red-950/50 hover:bg-red-900/60 border border-red-800/40 text-red-300 text-xs font-mono font-bold active:scale-95 transition flex flex-col items-center justify-center leading-tight">
+                <span>-1</span>
+                <span class="text-[9px] opacity-80">bob.</span>
+              </button>
+
+              <button onclick="adjustStockWeight('${item.code}', -25)" title="Retirer 25 grammes" class="min-h-[42px] rounded-xl bg-bambu-elevated hover:bg-gray-700 border border-bambu-border text-amber-300 text-xs font-mono font-bold active:scale-95 transition">
+                -25g
+              </button>
+
+              <button onclick="adjustStockWeight('${item.code}', 25)" title="Ajouter 25 grammes" class="min-h-[42px] rounded-xl bg-bambu-elevated hover:bg-gray-700 border border-bambu-border text-emerald-300 text-xs font-mono font-bold active:scale-95 transition">
+                +25g
+              </button>
+
+              <button onclick="adjustStockWeight('${item.code}', 1000)" title="Ajouter 1 bobine (+1000g)" class="min-h-[42px] rounded-xl bg-bambu-green/15 hover:bg-bambu-green/25 border border-bambu-green/40 text-bambu-green text-xs font-mono font-bold active:scale-95 transition flex flex-col items-center justify-center leading-tight">
+                <span>+1</span>
+                <span class="text-[9px] opacity-80">bob.</span>
+              </button>
+
+              <button onclick="openWeightModal('${item.code}')" title="Saisir un poids précis" class="min-h-[42px] rounded-xl bg-bambu-elevated hover:bg-gray-700 border border-bambu-border text-gray-200 text-xs font-semibold active:scale-95 transition flex items-center justify-center">
+                ✎
+              </button>
+
+              <button onclick="removeStockReference('${item.code}')" title="Supprimer cette ligne" class="min-h-[42px] rounded-xl bg-bambu-elevated hover:bg-red-950/60 border border-bambu-border text-gray-400 hover:text-red-400 text-xs active:scale-95 transition flex items-center justify-center">
+                🗑
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================
+    // MODALE D'AJUSTEMENT PRÉCIS DU POIDS
+    // =========================================================
+    function openWeightModal(code) {
+      if (!stock[code]) return;
+      activeModalCode = code;
+      const meta = getFilamentMeta(code);
+
+      document.getElementById('modal-swatch').style.backgroundColor = meta.hex;
+      document.getElementById('modal-title').textContent = `#${code} — ${meta.name}`;
+      document.getElementById('modal-current').textContent = `Stock actuel : ${stock[code].weight} g`;
+      setModalMode('sub');
+      document.getElementById('modal-weight-input').value = 50;
+      document.getElementById('weight-modal').classList.remove('hidden');
+    }
+
+    function closeWeightModal() {
+      document.getElementById('weight-modal').classList.add('hidden');
+      activeModalCode = null;
+    }
+
+    function setModalMode(mode) {
+      activeModalMode = mode;
+      const subBtn = document.getElementById('mode-sub-btn');
+      const setBtn = document.getElementById('mode-set-btn');
+      const label = document.getElementById('modal-input-label');
+
+      if (mode === 'sub') {
+        subBtn.className = 'min-h-[38px] py-2 rounded-lg text-xs font-bold bg-bambu-green text-white transition';
+        setBtn.className = 'min-h-[38px] py-2 rounded-lg text-xs font-semibold text-gray-400 transition';
+        label.textContent = "Poids consommé par l'impression (g) :";
+        document.getElementById('modal-weight-input').value = 50;
+      } else {
+        setBtn.className = 'min-h-[38px] py-2 rounded-lg text-xs font-bold bg-bambu-green text-white transition';
+        subBtn.className = 'min-h-[38px] py-2 rounded-lg text-xs font-semibold text-gray-400 transition';
+        label.textContent = 'Nouveau poids total en stock (g) :';
+        document.getElementById('modal-weight-input').value = stock[activeModalCode]?.weight || 0;
+      }
+    }
+
+    function applyModalPreset(val) {
+      document.getElementById('modal-weight-input').value = val;
+    }
+
+    function confirmModalWeight() {
+      if (!activeModalCode || !stock[activeModalCode]) return;
+      const inputVal = Math.max(0, parseInt(document.getElementById('modal-weight-input').value, 10) || 0);
+
+      if (activeModalMode === 'sub') {
+        stock[activeModalCode].weight = Math.max(0, stock[activeModalCode].weight - inputVal);
+        showToast(`-${inputVal} g soustraits sur #${activeModalCode}`, 'info');
+      } else {
+        stock[activeModalCode].weight = inputVal;
+        showToast(`Stock #${activeModalCode} défini à ${inputVal} g`, 'success');
+      }
+
+      stock[activeModalCode].updatedAt = Date.now();
+      saveStock();
+      closeWeightModal();
+    }
+
+    // =========================================================
+    // ÉDITEUR INTERACTIF DU CATALOGUE (couleur.json)
+    // =========================================================
+    function syncColorFromPicker(hexValue) {
+      document.getElementById('cat-input-hex-text').value = hexValue.toUpperCase();
+    }
+
+    function syncColorFromText(textValue) {
+      const cleaned = textValue.trim();
+      if (/^#[0-9A-Fa-f]{6}$/.test(cleaned)) {
+        document.getElementById('cat-input-color-picker').value = cleaned;
+      }
+    }
+
+    function saveCatalogEntry(event) {
+      event.preventDefault();
+      const code = document.getElementById('cat-input-code').value.trim().replace(/\s+/g, '');
+      const name = document.getElementById('cat-input-name').value.trim();
+      const material = document.getElementById('cat-input-material').value.trim() || 'PLA';
+      let hex = document.getElementById('cat-input-hex-text').value.trim().toUpperCase();
+
+      if (!hex.startsWith('#')) hex = '#' + hex;
+      if (!/^#[0-9A-Fa-f]{6}$/.test(hex)) {
+        hex = document.getElementById('cat-input-color-picker').value.toUpperCase();
+      }
+
+      if (!code || !name) {
+        showToast('Veuillez renseigner le code et le nom de la couleur.', 'error');
+        return;
+      }
+
+      const isUpdate = Boolean(catalog[code]);
+      catalog[code] = { name, hex, material };
+      localStorage.setItem(STORAGE_KEYS.CUSTOM_CATALOG, JSON.stringify(catalog));
+
+      if (stock[code]) {
+        stock[code].customName = name;
+        stock[code].customHex = hex;
+        stock[code].customMaterial = material;
+        saveStock();
+      }
+
+      updateCatalogBadge(`Personnalisé (${Object.keys(catalog).length})`);
+      populateManualSelect();
+      renderCatalogEditorList();
+      renderStock();
+      resetCatalogForm();
+
+      showToast(
+        isUpdate
+          ? `Référence #${code} (${name}) mise à jour !`
+          : `Référence #${code} (${name}) ajoutée au catalogue !`,
+        'success'
+      );
+    }
+
+    function editCatalogEntry(code) {
+      const entry = catalog[code];
+      if (!entry) return;
+
+      document.getElementById('cat-input-code').value = code;
+      document.getElementById('cat-input-name').value = entry.name;
+      document.getElementById('cat-input-material').value = entry.material;
+      document.getElementById('cat-input-hex-text').value = entry.hex.toUpperCase();
+      if (/^#[0-9A-Fa-f]{6}$/.test(entry.hex)) {
+        document.getElementById('cat-input-color-picker').value = entry.hex;
+      }
+
+      document.getElementById('cat-form-title').textContent = `✎ Modification de #${code}`;
+      document.getElementById('cat-form-cancel-btn').classList.remove('hidden');
+      document.getElementById('cat-input-name').focus();
+    }
+
+    function resetCatalogForm() {
+      document.getElementById('cat-input-code').value = '';
+      document.getElementById('cat-input-name').value = '';
+      document.getElementById('cat-input-material').value = 'PLA';
+      document.getElementById('cat-input-hex-text').value = '#3F8E43';
+      document.getElementById('cat-input-color-picker').value = '#3F8E43';
+      document.getElementById('cat-form-title').textContent = '+ Ajouter / Modifier une référence';
+      document.getElementById('cat-form-cancel-btn').classList.add('hidden');
+    }
+
+    function deleteCatalogEntry(code) {
+      if (!catalog[code]) return;
+      const deletedName = catalog[code].name;
+      delete catalog[code];
+      localStorage.setItem(STORAGE_KEYS.CUSTOM_CATALOG, JSON.stringify(catalog));
+      updateCatalogBadge(`Personnalisé (${Object.keys(catalog).length})`);
+      populateManualSelect();
+      renderCatalogEditorList();
+      showToast(`Référence #${code} (${deletedName}) supprimée.`, 'info');
+    }
+
+    function renderCatalogEditorList() {
+      const container = document.getElementById('cat-editor-list');
+      if (!container) return;
+      const query = (document.getElementById('cat-editor-search')?.value || '').trim().toLowerCase();
+
+      const codes = Object.keys(catalog).sort().filter(code => {
+        const item = catalog[code];
+        return (
+          code.toLowerCase().includes(query) ||
+          item.name.toLowerCase().includes(query) ||
+          item.material.toLowerCase().includes(query)
+        );
+      });
+
+      if (codes.length === 0) {
+        container.innerHTML = `<div class="text-center text-xs text-gray-500 py-4">Aucune référence trouvée dans le catalogue.</div>`;
+        return;
+      }
+
+      container.innerHTML = codes.map(code => {
+        const item = catalog[code];
+        return `
+          <div class="flex items-center justify-between gap-2 bg-bambu-dark border border-bambu-border rounded-xl px-3 py-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-5 h-5 rounded-full border border-white/25 shrink-0" style="background-color: ${item.hex};"></span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-white truncate">
+                  <span class="font-mono text-bambu-green">#${code}</span> • ${item.name}
+                </div>
+                <div class="text-[10px] text-gray-400">${item.material} • ${item.hex.toUpperCase()}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="editCatalogEntry('${code}')" class="min-h-[34px] px-2.5 py-1 rounded-lg bg-bambu-elevated hover:bg-gray-700 text-[11px] font-semibold text-gray-200 transition">
+                Modifier
+              </button>
+              <button type="button" onclick="deleteCatalogEntry('${code}')" title="Supprimer" class="min-h-[34px] px-2 py-1 rounded-lg bg-bambu-elevated hover:bg-red-950/60 text-gray-400 hover:text-red-400 text-xs transition">
+                ✕
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function exportCatalogJson() {
+      const sortedCatalog = {};
+      Object.keys(catalog).sort().forEach(code => {
+        sortedCatalog[code] = catalog[code];
+      });
+      const blob = new Blob([JSON.stringify(sortedCatalog, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      const dateStr = new Date().toISOString().slice(0, 10);
       a.href = url;
-      a.download = `bambustock-inventaire-${dateStr}.json`;
+      a.download = 'couleur.json';
       document.body.appendChild(a);
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      showToast('Inventaire exporté en JSON.', 'success');
+      showToast('Fichier couleur.json téléchargé !', 'success');
     }
 
-    function importStockJson(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          const importedStock = parsed.stock ? parsed.stock : parsed;
-          if (!importedStock || typeof importedStock !== 'object') {
-            throw new Error('Format de fichier JSON invalide.');
-          }
-          stock = importedStock;
-          saveStock();
-          showToast(`Stock importé (${Object.keys(stock).length} références).`, 'success');
-          switchTab('stock');
-        } catch (err) {
-          showToast('Erreur import JSON : ' + err.message, 'error');
-        }
-      };
-      reader.readAsText(file);
-      event.target.value = '';
+    function resetCatalogToDefault() {
+      catalog = { ...DEFAULT_CATALOG };
+      localStorage.removeItem(STORAGE_KEYS.CUSTOM_CATALOG);
+      updateCatalogBadge(`Catalogue intégré (${Object.keys(catalog).length})`);
+      populateManualSelect();
+      renderCatalogEditorList();
+      renderStock();
+      showToast('Catalogue réinitialisé aux valeurs par défaut.', 'info');
     }
 
     function importCatalogJson(event) {
@@ -1498,6 +1840,7 @@ Extrais uniquement les informations suivantes au format JSON strict (sans markdo
           localStorage.setItem(STORAGE_KEYS.CUSTOM_CATALOG, JSON.stringify(catalog));
           updateCatalogBadge(`Importé (${Object.keys(catalog).length})`);
           populateManualSelect();
+          renderCatalogEditorList();
           renderStock();
           showToast(`Catalogue mis à jour (${Object.keys(catalog).length} couleurs).`, 'success');
         } catch (err) {
@@ -1506,6 +1849,70 @@ Extrais uniquement les informations suivantes au format JSON strict (sans markdo
       };
       reader.readAsText(file);
       event.target.value = '';
+    }
+
+    // =========================================================
+    // SAUVEGARDE / IMPORTATION DU STOCK JSON
+    // =========================================================
+    function exportStockJson() {
+      const dataStr = JSON.stringify(stock, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `bambustock-inventaire-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Sauvegarde du stock téléchargée.', 'success');
+    }
+
+    function importStockJson(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!imported || typeof imported !== 'object') {
+            throw new Error('Format JSON invalide.');
+          }
+          stock = imported;
+          saveStock();
+          showToast('Inventaire importé avec succès !', 'success');
+          switchTab('stock');
+        } catch (err) {
+          showToast('Erreur lors de l\'importation : ' + err.message, 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // =========================================================
+    // NOTIFICATIONS TOAST
+    // =========================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+
+      const colors = {
+        success: 'bg-emerald-950/95 border-bambu-green text-emerald-200',
+        error: 'bg-red-950/95 border-red-500 text-red-200',
+        info: 'bg-bambu-card/95 border-bambu-border text-gray-100'
+      };
+
+      toast.className = `pointer-events-auto border ${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-2xl text-xs font-semibold flex items-center justify-between gap-2 backdrop-blur-md transition-all duration-300`;
+      toast.innerHTML = `<span>${message}</span>`;
+
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
     }
   </script>
 </body>
