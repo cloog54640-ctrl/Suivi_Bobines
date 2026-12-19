@@ -398,7 +398,7 @@
 
           <div class="flex items-center justify-between bg-bambu-dark border border-bambu-border rounded-xl px-3 py-2.5">
             <label for="direct-auto-download" class="text-xs text-gray-300 cursor-pointer select-none">
-              Télécharger automatiquement <code class="font-mono text-bambu-green">couleur.json</code> à jour
+              Enregistrer aussi <code class="font-mono text-bambu-green">couleur.json</code> sur GitHub
             </label>
             <input type="checkbox" id="direct-auto-download" class="w-4 h-4 accent-[#00AE42] rounded cursor-pointer" />
           </div>
@@ -452,12 +452,37 @@
         <div id="api-test-feedback" class="hidden text-xs rounded-xl p-3 border leading-relaxed"></div>
       </div>
 
+      <!-- Bloc GitHub : enregistrement direct dans le dépôt -->
+      <div class="bg-bambu-card border border-bambu-border rounded-2xl p-4 space-y-3.5">
+        <div>
+          <h2 class="text-base font-bold text-white">Enregistrement sur GitHub</h2>
+          <p class="text-xs text-gray-400 mt-0.5">Le stock et les couleurs partent dans votre dépôt, sans fichier à télécharger.</p>
+        </div>
+
+        <div>
+          <label for="gh-repo-input" class="block text-xs font-semibold text-gray-300 mb-1">Dépôt (propriétaire/nom)</label>
+          <input type="text" id="gh-repo-input" autocomplete="off" autocapitalize="off" spellcheck="false" class="w-full min-h-[46px] bg-bambu-dark border border-bambu-border rounded-xl px-3.5 py-2.5 text-sm font-mono text-white placeholder-gray-500 focus:outline-none focus:border-bambu-green" />
+          <p class="text-xs text-gray-400 mt-1">Si ce dépôt est public, tout le monde peut y lire votre stock.</p>
+        </div>
+
+        <div>
+          <label for="gh-token-input" class="block text-xs font-semibold text-gray-300 mb-1">Jeton d'accès GitHub</label>
+          <input type="password" id="gh-token-input" placeholder="github_pat_..." autocomplete="off" spellcheck="false" class="w-full min-h-[46px] bg-bambu-dark border border-bambu-border rounded-xl px-3.5 py-2.5 text-sm font-mono text-white placeholder-gray-500 focus:outline-none focus:border-bambu-green" />
+          <p class="text-xs text-gray-400 mt-1">Jeton « fine-grained » limité à ce seul dépôt, permission Contents : Read and write. Il reste dans ce navigateur. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" class="text-bambu-green underline">Créer un jeton</a></p>
+        </div>
+
+        <button type="button" id="gh-save-btn" onclick="saveGithubSettings()" class="min-h-[44px] w-full py-2.5 px-4 rounded-xl bg-bambu-green text-white text-xs font-bold active:scale-95 transition">
+          Enregistrer et tester
+        </button>
+        <div id="gh-feedback" role="status" class="hidden text-xs rounded-xl p-3 border border-bambu-border text-gray-200 leading-relaxed"></div>
+      </div>
+
       <!-- Bloc 2 : Éditeur du Catalogue Couleurs Bambu Lab -->
       <div class="bg-bambu-card border border-bambu-border rounded-2xl p-4 space-y-4">
         <div class="flex items-start justify-between gap-2">
           <div>
             <h2 class="text-base font-bold text-white">Éditeur du Catalogue (couleur.json)</h2>
-            <p class="text-xs text-gray-400 mt-0.5">Ajoutez ou modifiez des références (ex : Mistletoe Green, PLA Matte, ABS...) et exportez votre fichier <code class="font-mono text-gray-300">couleur.json</code> à jour pour GitHub.</p>
+            <p class="text-xs text-gray-400 mt-0.5">Ajoutez ou modifiez des références (ex : Mistletoe Green, PLA Matte, ABS...) et enregistrez <code class="font-mono text-gray-300">couleur.json</code> à jour sur GitHub.</p>
           </div>
           <span id="catalog-source-badge" class="text-[11px] font-mono px-2 py-1 rounded-lg bg-bambu-elevated text-gray-300 border border-bambu-border shrink-0">Catalogue intégré (65)</span>
         </div>
@@ -525,7 +550,7 @@
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
             </svg>
-            Exporter couleur.json (pour GitHub)
+            Enregistrer couleur.json sur GitHub
           </button>
 
           <label class="min-h-[44px] w-full py-2.5 px-3 rounded-xl bg-bambu-elevated hover:bg-gray-800 border border-bambu-border text-gray-200 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition">
@@ -548,7 +573,7 @@
       <div class="bg-bambu-card border border-bambu-border rounded-2xl p-4 space-y-3">
         <div>
           <h2 class="text-base font-bold text-white">Sauvegarde & Restauration du Stock</h2>
-          <p class="text-xs text-gray-400 mt-0.5">Exportez votre inventaire en JSON pour le conserver ou le transférer sur un autre appareil.</p>
+          <p class="text-xs text-gray-400 mt-0.5">Enregistrez votre inventaire dans le fichier <code class="font-mono text-gray-300">stock.json</code> de votre dépôt GitHub. Chaque version reste dans l'historique.</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -556,7 +581,7 @@
             <svg class="w-4 h-4 text-bambu-green" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
             </svg>
-            Exporter le stock (.json)
+            Enregistrer le stock sur GitHub
           </button>
 
           <label class="min-h-[44px] py-3 px-4 rounded-xl bg-bambu-elevated hover:bg-gray-800 border border-bambu-border text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition">
@@ -723,7 +748,9 @@
     const STORAGE_KEYS = {
       STOCK: 'bambustock_inventory_v1',
       API_KEY: 'bambustock_gemini_api_key_v1',
-      CUSTOM_CATALOG: 'bambustock_custom_catalog_v1'
+      CUSTOM_CATALOG: 'bambustock_custom_catalog_v1',
+      GH_TOKEN: 'bambustock_github_token_v1',
+      GH_REPO: 'bambustock_github_repo_v1'
     };
 
     let catalog = { ...DEFAULT_CATALOG };
@@ -760,6 +787,8 @@
       populateManualSelect();
       renderCatalogEditorList();
       updateApiStatusUI();
+      document.getElementById('gh-repo-input').value = getGithubRepo();
+      document.getElementById('gh-token-input').value = getGithubToken();
       renderStock();
     });
 
@@ -844,6 +873,126 @@
         stopCamera();
       } else {
         updateScanApiWarning();
+      }
+    }
+
+    // =========================================================
+    // ENREGISTREMENT DIRECT DANS LE DÉPÔT GITHUB
+    // =========================================================
+    const DEFAULT_GH_REPO = 'cloog54640-ctrl/Suivi_Bobines';
+    let githubBusy = false;
+
+    function getGithubRepo() {
+      return localStorage.getItem(STORAGE_KEYS.GH_REPO) || DEFAULT_GH_REPO;
+    }
+
+    function getGithubToken() {
+      return sanitizeApiKey(localStorage.getItem(STORAGE_KEYS.GH_TOKEN));
+    }
+
+    async function githubRequest(path, options = {}) {
+      let res;
+      try {
+        res = await fetch(`https://api.github.com/repos/${getGithubRepo()}${path}`, {
+          ...options,
+          cache: 'no-store',
+          headers: {
+            'Accept': 'application/vnd.github+json',
+            'X-GitHub-Api-Version': '2022-11-28',
+            'Authorization': `Bearer ${getGithubToken()}`
+          }
+        });
+      } catch (e) {
+        throw new Error('GitHub injoignable : vérifiez la connexion.');
+      }
+      return res;
+    }
+
+    function githubErrorText(status) {
+      if (status === 401) return 'Jeton GitHub refusé ou expiré : créez-en un nouveau dans Réglages.';
+      if (status === 403 || status === 404) return 'Ce jeton ne peut pas écrire dans ce dépôt : vérifiez le dépôt et la permission Contents.';
+      return `GitHub a répondu par une erreur (${status}). Réessayez plus tard.`;
+    }
+
+    async function saveGithubSettings() {
+      const box = document.getElementById('gh-feedback');
+      const btn = document.getElementById('gh-save-btn');
+      const repo = document.getElementById('gh-repo-input').value.trim().replace(/^https:\/\/github\.com\//i, '').replace(/(\.git)?\/?$/, '');
+      const token = sanitizeApiKey(document.getElementById('gh-token-input').value);
+      box.classList.remove('hidden');
+
+      if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) {
+        box.textContent = 'Écrivez le dépôt sous la forme propriétaire/nom.';
+        return;
+      }
+      localStorage.setItem(STORAGE_KEYS.GH_REPO, repo);
+      document.getElementById('gh-repo-input').value = repo;
+      if (!token) {
+        localStorage.removeItem(STORAGE_KEYS.GH_TOKEN);
+        box.textContent = 'Jeton supprimé de ce navigateur.';
+        return;
+      }
+      localStorage.setItem(STORAGE_KEYS.GH_TOKEN, token);
+
+      btn.disabled = true;
+      box.textContent = 'Vérification...';
+      try {
+        const res = await githubRequest('');
+        if (!res.ok) throw new Error(githubErrorText(res.status));
+        const info = await res.json();
+        box.textContent = `Connexion réussie au dépôt ${info.full_name} (${info.private ? 'privé' : 'public : votre stock y sera visible par tous'}). Le droit d'écriture sera confirmé au premier enregistrement.`;
+      } catch (err) {
+        box.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function toBase64Utf8(text) {
+      let binary = '';
+      new TextEncoder().encode(text).forEach(byte => { binary += String.fromCharCode(byte); });
+      return btoa(binary);
+    }
+
+    // Crée ou remplace un fichier du dépôt. Les versions précédentes restent dans l'historique Git.
+    async function saveToGithub(fileName, data, message) {
+      if (!getGithubToken()) {
+        switchTab('settings');
+        document.getElementById('gh-token-input').focus();
+        showToast('Ajoutez d\'abord votre jeton GitHub dans Réglages.', 'error');
+        return false;
+      }
+      if (githubBusy) {
+        showToast('Enregistrement déjà en cours...', 'info');
+        return false;
+      }
+      githubBusy = true;
+      showToast('Enregistrement sur GitHub...', 'info');
+      try {
+        const content = toBase64Utf8(JSON.stringify(data, null, 2) + '\n');
+        for (let attempt = 0; ; attempt++) {
+          const current = await githubRequest(`/contents/${fileName}`);
+          if (!current.ok && current.status !== 404) throw new Error(githubErrorText(current.status));
+          const existing = current.ok ? await current.json() : null;
+          if (existing && String(existing.content).replace(/\s/g, '') === content) {
+            showToast(`${fileName} est déjà à jour sur GitHub.`, 'success');
+            return true;
+          }
+          const body = { message, content };
+          if (existing) body.sha = existing.sha;
+          const res = await githubRequest(`/contents/${fileName}`, { method: 'PUT', body: JSON.stringify(body) });
+          if (res.ok) {
+            showToast(`${fileName} enregistré sur GitHub !`, 'success');
+            return true;
+          }
+          if (res.status === 409 && attempt === 0) continue; // fichier modifié entre-temps : on relit
+          throw new Error(githubErrorText(res.status));
+        }
+      } catch (err) {
+        showToast(err.message, 'error');
+        return false;
+      } finally {
+        githubBusy = false;
       }
     }
 
@@ -1378,7 +1527,7 @@ Réponds uniquement en JSON valide avec ces 4 clés : code, color_name, material
       }
       addStockEntry(code, grams, { name, hex, material });
 
-      // 3. Téléchargement automatique du fichier couleur.json si la case est cochée
+      // 3. Enregistrement de couleur.json sur GitHub si la case est cochée
       if (document.getElementById('direct-auto-download').checked) {
         exportCatalogJson();
       }
@@ -1803,16 +1952,7 @@ Réponds uniquement en JSON valide avec ces 4 clés : code, color_name, material
       Object.keys(catalog).sort().forEach(code => {
         sortedCatalog[code] = catalog[code];
       });
-      const blob = new Blob([JSON.stringify(sortedCatalog, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'couleur.json';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      showToast('Fichier couleur.json téléchargé !', 'success');
+      return saveToGithub('couleur.json', sortedCatalog, 'Mise à jour du catalogue de couleurs');
     }
 
     function resetCatalogToDefault() {
@@ -1855,17 +1995,7 @@ Réponds uniquement en JSON valide avec ces 4 clés : code, color_name, material
     // SAUVEGARDE / IMPORTATION DU STOCK JSON
     // =========================================================
     function exportStockJson() {
-      const dataStr = JSON.stringify(stock, null, 2);
-      const blob = new Blob([dataStr], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `bambustock-inventaire-${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      showToast('Sauvegarde du stock téléchargée.', 'success');
+      return saveToGithub('stock.json', stock, 'Mise à jour du stock de filament');
     }
 
     function importStockJson(event) {
