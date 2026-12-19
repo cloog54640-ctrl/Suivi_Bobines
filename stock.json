@@ -1,0 +1,319 @@
+{
+  "10100": {
+    "code": "10100",
+    "weight": 3000,
+    "customName": "Jade White",
+    "customHex": "#FFFFFF",
+    "customMaterial": "PLA",
+    "updatedAt": 1796406048685
+  },
+  "10101": {
+    "code": "10101",
+    "weight": 5000,
+    "customName": "Black",
+    "customHex": "#1B1B1B",
+    "customMaterial": "PLA",
+    "updatedAt": 1796465242667
+  },
+  "10102": {
+    "code": "10102",
+    "weight": 1000,
+    "customName": "Silver",
+    "customHex": "#A6A9AA",
+    "customMaterial": "PLA",
+    "updatedAt": 1796465057961
+  },
+  "10103": {
+    "code": "10103",
+    "weight": 3000,
+    "customName": "Gray",
+    "customHex": "#8E9089",
+    "customMaterial": "PLA",
+    "updatedAt": 1796466922352
+  },
+  "10105": {
+    "code": "10105",
+    "weight": 1000,
+    "customName": "Dark Gray",
+    "customHex": "#545454",
+    "customMaterial": "PLA",
+    "updatedAt": 1796391284372
+  },
+  "10200": {
+    "code": "10200",
+    "weight": 2000,
+    "customName": "Red",
+    "customHex": "#C12E1F",
+    "customMaterial": "PLA",
+    "updatedAt": 1796466868814
+  },
+  "10201": {
+    "code": "10201",
+    "weight": 1000,
+    "customName": "Beige",
+    "customHex": "#F7E6DE",
+    "customMaterial": "PLA",
+    "updatedAt": 1796464804279
+  },
+  "10202": {
+    "code": "10202",
+    "weight": 1000,
+    "customName": "Magenta",
+    "customHex": "#EC008C",
+    "customMaterial": "PLA",
+    "updatedAt": 1796464837285
+  },
+  "10204": {
+    "code": "10204",
+    "weight": 975,
+    "customName": "Hot Pink",
+    "customHex": "#F5547C",
+    "customMaterial": "PLA",
+    "updatedAt": 1796472427035
+  },
+  "10205": {
+    "code": "10205",
+    "weight": 1000,
+    "customName": "Maroon Red",
+    "customHex": "#A42426",
+    "customMaterial": "PLA Basic",
+    "updatedAt": 1796391208551
+  },
+  "10301": {
+    "code": "10301",
+    "weight": 1000,
+    "customName": "Pumpkin Orange",
+    "customHex": "#FF9016",
+    "customMaterial": "PLA",
+    "updatedAt": 1796390873555
+  },
+  "10400": {
+    "code": "10400",
+    "weight": 1000,
+    "customName": "Yellow",
+    "customHex": "#F4EE2A",
+    "customMaterial": "PLA",
+    "updatedAt": 1796466798285
+  },
+  "10401": {
+    "code": "10401",
+    "weight": 1000,
+    "customName": "Gold",
+    "customHex": "#E4BD68",
+    "customMaterial": "PLA",
+    "updatedAt": 1796390565798
+  },
+  "10402": {
+    "weight": 1000,
+    "customName": "Sunflower Yellow",
+    "customHex": "#FEC600",
+    "customMaterial": "PLA Basic",
+    "updatedAt": 1796380967541
+  },
+  "10501": {
+    "code": "10501",
+    "weight": 2975,
+    "customName": "Bambu Green",
+    "customHex": "#00AE42",
+    "customMaterial": "PLA",
+    "updatedAt": 1796466901154
+  },
+  "10502": {
+    "code": "10502",
+    "weight": 2975,
+    "customName": "Mistletoe green",
+    "customHex": "#3F8E43",
+    "customMaterial": "PLA",
+    "updatedAt": 1796389582730
+  },
+  "10601": {
+    "code": "10601",
+    "weight": 1000,
+    "customName": "Blue",
+    "customHex": "#0A2989",
+    "customMaterial": "PLA",
+    "updatedAt": 1796464617953
+  },
+  "10602": {
+    "weight": 4000,
+    "customName": "Blue Grey",
+    "customHex": "#5B6579",
+    "customMaterial": "PLA",
+    "updatedAt": 1796466837057
+  },
+  "10603": {
+    "code": "10603",
+    "weight": 1000,
+    "customName": "Cyan",
+    "customHex": "#0086D6",
+    "customMaterial": "PLA",
+    "updatedAt": 1796464643206
+  },
+  "10700": {
+    "code": "10700",
+    "weight": 1000,
+    "customName": "Purple",
+    "customHex": "#5E43B7",
+    "customMaterial": "PLA",
+    "updatedAt": 1796390752925
+  },
+  "10701": {
+    "code": "10701",
+    "weight": 1000,
+    "customName": "Indigo Purple",
+    "customHex": "#482960",
+    "customMaterial": "PLA",
+    "updatedAt": 1796390780418
+  },
+  "10800": {
+    "code": "10800",
+    "weight": 1000,
+    "customName": "Brown",
+    "customHex": "#9D432C",
+    "customMaterial": "PLA",
+    "updatedAt": 1796390470015
+  },
+  "10802": {
+    "code": "10802",
+    "weight": 1000,
+    "customName": "Cocoa Brown",
+    "customHex": "#6F5034",
+    "customMaterial": "PLA",
+    "updatedAt": 1796391164767
+  },
+  "11101": {
+    "code": "11101",
+    "weight": 1000,
+    "customName": "Matte Charcoal",
+    "customHex": "#2A2C2E",
+    "customMaterial": "PLA",
+    "updatedAt": 1796390381553
+  },
+  "11200": {
+    "code": "11200",
+    "weight": 1000,
+    "customName": "Scarlet Red",
+    "customHex": "#DE4343",
+    "customMaterial": "PLA",
+    "updatedAt": 1796465032363
+  },
+  "11202": {
+    "code": "11202",
+    "weight": 1000,
+    "customName": "Dark Red",
+    "customHex": "#BB3D43",
+    "customMaterial": "PLA",
+    "updatedAt": 1796465473009
+  },
+  "11300": {
+    "code": "11300",
+    "weight": 1000,
+    "customName": "Mandarin Orange",
+    "customHex": "#F99963",
+    "customMaterial": "PLA",
+    "updatedAt": 1796391140093
+  },
+  "11501": {
+    "code": "11501",
+    "weight": 1000,
+    "customName": "Dark Green",
+    "customHex": "#68724D",
+    "customMaterial": "PLA",
+    "updatedAt": 1796390307508
+  },
+  "11601": {
+    "code": "11601",
+    "weight": 1000,
+    "customName": "Ice Blue",
+    "customHex": "#A3D8E1",
+    "customMaterial": "PLA",
+    "updatedAt": 1796464595310
+  },
+  "11603": {
+    "code": "11603",
+    "weight": 1000,
+    "customName": "Sky Blue",
+    "customHex": "#0088CE",
+    "customMaterial": "PLA Basic",
+    "updatedAt": 1796390331150
+  },
+  "11700": {
+    "code": "11700",
+    "weight": 1000,
+    "customName": "Lilac Purple",
+    "customHex": "#AE96D4",
+    "customMaterial": "PLA",
+    "updatedAt": 1796464952044
+  },
+  "11801": {
+    "weight": 1000,
+    "customName": "Desert Tan",
+    "customHex": "#E8DBB7",
+    "customMaterial": "PLA Basic",
+    "updatedAt": 1796381002340
+  },
+  "13404": {
+    "code": "13404",
+    "weight": 1000,
+    "customName": "Champagne",
+    "customHex": "#F7E3B6",
+    "customMaterial": "PLA Silk+",
+    "updatedAt": 1796465169275
+  },
+  "13505": {
+    "code": "13505",
+    "weight": 1000,
+    "customName": "Classic Birch",
+    "customHex": "#C2A888",
+    "customMaterial": "PLA Basic",
+    "updatedAt": 1796391305479
+  },
+  "13510": {
+    "code": "13510",
+    "weight": 1000,
+    "customName": "Light Jade",
+    "customHex": "#76C5A2",
+    "customMaterial": "PLA Basic",
+    "updatedAt": 1796390838759
+  },
+  "30105": {
+    "code": "30105",
+    "weight": 2000,
+    "customName": "Black",
+    "customHex": "#000000",
+    "customMaterial": "PETG",
+    "updatedAt": 1796465454473
+  },
+  "30106": {
+    "code": "30106",
+    "weight": 1000,
+    "customName": "White",
+    "customHex": "#FFFFFF",
+    "customMaterial": "PETG HF",
+    "updatedAt": 1796464665303
+  },
+  "30107": {
+    "code": "30107",
+    "weight": 2000,
+    "customName": "Gray",
+    "customHex": "#808080",
+    "customMaterial": "PETG",
+    "updatedAt": 1796464759740
+  },
+  "32700": {
+    "code": "32700",
+    "weight": 1000,
+    "customName": "Translucent Purple",
+    "customHex": "#9B7CB6",
+    "customMaterial": "PETG HF",
+    "updatedAt": 1796465562831
+  },
+  "35100": {
+    "code": "35100",
+    "weight": 2000,
+    "customName": "White",
+    "customHex": "#FFFFFF",
+    "customMaterial": "PETG HF",
+    "updatedAt": 1796545854453
+  }
+}
